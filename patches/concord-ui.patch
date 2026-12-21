@@ -1,0 +1,117 @@
+diff --git a/.gitmodules b/.gitmodules
+index 3806c70..3950695 100644
+--- a/.gitmodules
++++ b/.gitmodules
+@@ -1,8 +1,8 @@
+ [submodule "plugins/prism_ui"]
+ 	path = plugins/prism_ui
+-	url = git@github.com:chen08209/prism_ui.git
++	url = https://github.com/chen08209/prism_ui.git
+ 	branch = main
+ [submodule "concord"]
+ 	path = concord
+-	url = git@github.com:concord-net/concord.git
++	url = https://github.com/concord-net/concord.git
+ 	branch = main
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index d2dc4a2..fb07454 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -33,7 +33,7 @@ android {
+     }
+ 
+     defaultConfig {
+-        applicationId = "com.follow.clash"
++        applicationId = "com.h962123089.concord"
+         minSdk = flutter.minSdkVersion
+         targetSdk = libs.versions.targetSdk.get().toInt()
+         versionCode = flutter.versionCode
+@@ -70,7 +70,6 @@ android {
+                 signingConfig = signingConfigs.getByName("release")
+             } else {
+                 signingConfig = signingConfigs.getByName("debug")
+-                applicationIdSuffix = ".dev"
+             }
+ 
+             proguardFiles(
+diff --git a/android/app/src/main/res/drawable/ic_launcher_glyph.xml b/android/app/src/main/res/drawable/ic_launcher_glyph.xml
+index 5b66e84..23d9bce 100644
+--- a/android/app/src/main/res/drawable/ic_launcher_glyph.xml
++++ b/android/app/src/main/res/drawable/ic_launcher_glyph.xml
+@@ -17,10 +17,10 @@
+                     android:startY="109.99"
+                     android:endX="204.72"
+                     android:endY="77.78">
+-                    <item android:offset="0" android:color="#FFF64C4B" />
+-                    <item android:offset="0.25" android:color="#FFFD6158" />
+-                    <item android:offset="0.5" android:color="#FFFF826B" />
+-                    <item android:offset="0.75" android:color="#FFFFA883" />
++                    <item android:offset="0" android:color="#FFA63D2F" />
++                    <item android:offset="0.25" android:color="#FFB5503C" />
++                    <item android:offset="0.5" android:color="#FFC46A4E" />
++                    <item android:offset="0.75" android:color="#FFD98E63" />
+                     <item android:offset="1" android:color="#FFFFBA8D" />
+                 </gradient>
+             </aapt:attr>
+diff --git a/android/app/src/main/res/values/ic_launcher_background.xml b/android/app/src/main/res/values/ic_launcher_background.xml
+index 306139d..0230548 100644
+--- a/android/app/src/main/res/values/ic_launcher_background.xml
++++ b/android/app/src/main/res/values/ic_launcher_background.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <color name="ic_launcher_background">#FDFCFC</color>
++    <color name="ic_launcher_background">#F5EFE3</color>
+ </resources>
+diff --git a/android/common/src/main/res/values/strings.xml b/android/common/src/main/res/values/strings.xml
+index 1e795f3..48f2520 100644
+--- a/android/common/src/main/res/values/strings.xml
++++ b/android/common/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name">FlClash</string>
++    <string name="app_name">Concord</string>
+     <string name="service_channel_name">FlClash Service</string>
+ </resources>
+diff --git a/lib/common/constant.dart b/lib/common/constant.dart
+index 3b2ec8a..19a4e75 100644
+--- a/lib/common/constant.dart
++++ b/lib/common/constant.dart
+@@ -13,7 +13,7 @@ import 'system.dart';
+ 
+ /// Subscription servers match it in the User-Agent and the Helper accepts a
+ /// Core socket only under a directory of this name.
+-const appName = 'FlClash';
++const appName = 'Concord';
+ 
+ /// The status card's glow while su is granted stays off until the card shows
+ /// something that needs root again.
+@@ -189,7 +189,7 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
+ const toolsStoreKey = PageStorageKey<String>('tools');
+ const profilesStoreKey = PageStorageKey<String>('profiles');
+ 
+-const defaultPrimaryColor = 0xFFF44847;
++const defaultPrimaryColor = 0xFFA63D2F;
+ 
+ const maxLogsLength = 1024;
+ const maxRequestsLength = 2000;
+diff --git a/lib/views/dashboard/style.dart b/lib/views/dashboard/style.dart
+index c7122da..baa951c 100644
+--- a/lib/views/dashboard/style.dart
++++ b/lib/views/dashboard/style.dart
+@@ -114,10 +114,10 @@ abstract final class DashboardShadows {
+ /// Off the [AppCorner] scale: a dashboard card is taller than any other
+ /// surface in the app and keeps a larger corner than a sheet.
+ abstract final class DashboardCorner {
+-  static const desktopCard = 32.0;
+-  static const mobileCard = 34.0;
+-  static const block = 20.0;
+-  static const mobileBlock = 22.0;
++  static const desktopCard = 20.0;
++  static const mobileCard = 20.0;
++  static const block = 14.0;
++  static const mobileBlock = 14.0;
+   static const tab = 16.0;
+   static const tableHeader = 12.0;
+   static const badge = 14.0;
