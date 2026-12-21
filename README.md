@@ -1,7 +1,7 @@
 # Concord
 
-基于开源 FlClash（Concord 内核）的 Android 改版，UI 参考 Bowel 的 Paper 皮肤：
-暖纸配色、砖红强调色、首页卡片圆角收紧。功能与 FlClash 一致
+基于开源 FlClash（Concord 内核）的 Android 改版，UI 参考 Bowel 的卡片化布局，配色为现代 Material 风：
+跟随系统深浅色、蓝色种子色、大圆角卡片。功能与 FlClash 一致
 （订阅、JS 脚本覆写、TUN/VPN、测速、规则、日志）。
 
 本仓库只放补丁与云编译流水线：GitHub Actions 克隆上游 FlClash 指定提交、

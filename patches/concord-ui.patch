@@ -35,10 +35,10 @@ index d2dc4a2..fb07454 100644
  
              proguardFiles(
 diff --git a/android/app/src/main/res/drawable/ic_launcher_glyph.xml b/android/app/src/main/res/drawable/ic_launcher_glyph.xml
-index 5b66e84..23d9bce 100644
+index 5b66e84..070673d 100644
 --- a/android/app/src/main/res/drawable/ic_launcher_glyph.xml
 +++ b/android/app/src/main/res/drawable/ic_launcher_glyph.xml
-@@ -17,10 +17,10 @@
+@@ -17,11 +17,11 @@
                      android:startY="109.99"
                      android:endX="204.72"
                      android:endY="77.78">
@@ -46,22 +46,24 @@ index 5b66e84..23d9bce 100644
 -                    <item android:offset="0.25" android:color="#FFFD6158" />
 -                    <item android:offset="0.5" android:color="#FFFF826B" />
 -                    <item android:offset="0.75" android:color="#FFFFA883" />
-+                    <item android:offset="0" android:color="#FFA63D2F" />
-+                    <item android:offset="0.25" android:color="#FFB5503C" />
-+                    <item android:offset="0.5" android:color="#FFC46A4E" />
-+                    <item android:offset="0.75" android:color="#FFD98E63" />
-                     <item android:offset="1" android:color="#FFFFBA8D" />
+-                    <item android:offset="1" android:color="#FFFFBA8D" />
++                    <item android:offset="0" android:color="#FF0B57D0" />
++                    <item android:offset="0.25" android:color="#FF1B6EF3" />
++                    <item android:offset="0.5" android:color="#FF4285F4" />
++                    <item android:offset="0.75" android:color="#FF7FB2F0" />
++                    <item android:offset="1" android:color="#FFA8C7FA" />
                  </gradient>
              </aapt:attr>
+         </path>
 diff --git a/android/app/src/main/res/values/ic_launcher_background.xml b/android/app/src/main/res/values/ic_launcher_background.xml
-index 306139d..0230548 100644
+index 306139d..ee21a79 100644
 --- a/android/app/src/main/res/values/ic_launcher_background.xml
 +++ b/android/app/src/main/res/values/ic_launcher_background.xml
 @@ -1,4 +1,4 @@
  <?xml version="1.0" encoding="utf-8"?>
  <resources>
 -    <color name="ic_launcher_background">#FDFCFC</color>
-+    <color name="ic_launcher_background">#F5EFE3</color>
++    <color name="ic_launcher_background">#EEF3FE</color>
  </resources>
 diff --git a/android/common/src/main/res/values/strings.xml b/android/common/src/main/res/values/strings.xml
 index 1e795f3..48f2520 100644
@@ -75,7 +77,7 @@ index 1e795f3..48f2520 100644
      <string name="service_channel_name">FlClash Service</string>
  </resources>
 diff --git a/lib/common/constant.dart b/lib/common/constant.dart
-index 3b2ec8a..19a4e75 100644
+index 3b2ec8a..4ca3abe 100644
 --- a/lib/common/constant.dart
 +++ b/lib/common/constant.dart
 @@ -13,7 +13,7 @@ import 'system.dart';
@@ -92,15 +94,32 @@ index 3b2ec8a..19a4e75 100644
  const profilesStoreKey = PageStorageKey<String>('profiles');
  
 -const defaultPrimaryColor = 0xFFF44847;
-+const defaultPrimaryColor = 0xFFA63D2F;
++const defaultPrimaryColor = 0xFF0B57D0;
  
  const maxLogsLength = 1024;
  const maxRequestsLength = 2000;
+diff --git a/lib/common/layout.dart b/lib/common/layout.dart
+index 4163d04..65b36d9 100644
+--- a/lib/common/layout.dart
++++ b/lib/common/layout.dart
+@@ -72,9 +72,9 @@ int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {
+ 
+ double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
+     switch (viewMode) {
+-      ViewMode.mobile => 8.0,
+-      ViewMode.laptop => 12.0,
+-      ViewMode.desktop => 16.0,
++      ViewMode.mobile => 14.0,
++      ViewMode.laptop => 16.0,
++      ViewMode.desktop => 20.0,
+     }.mAp(context);
+ 
+ const profileItemMinWidth = 300.0;
 diff --git a/lib/views/dashboard/style.dart b/lib/views/dashboard/style.dart
-index c7122da..baa951c 100644
+index c7122da..e9031fc 100644
 --- a/lib/views/dashboard/style.dart
 +++ b/lib/views/dashboard/style.dart
-@@ -114,10 +114,10 @@ abstract final class DashboardShadows {
+@@ -114,20 +114,20 @@ abstract final class DashboardShadows {
  /// Off the [AppCorner] scale: a dashboard card is taller than any other
  /// surface in the app and keeps a larger corner than a sheet.
  abstract final class DashboardCorner {
@@ -108,13 +127,40 @@ index c7122da..baa951c 100644
 -  static const mobileCard = 34.0;
 -  static const block = 20.0;
 -  static const mobileBlock = 22.0;
-+  static const desktopCard = 20.0;
-+  static const mobileCard = 20.0;
-+  static const block = 14.0;
-+  static const mobileBlock = 14.0;
-   static const tab = 16.0;
+-  static const tab = 16.0;
++  static const desktopCard = 28.0;
++  static const mobileCard = 28.0;
++  static const block = 18.0;
++  static const mobileBlock = 18.0;
++  static const tab = 18.0;
    static const tableHeader = 12.0;
-   static const badge = 14.0;
+-  static const badge = 14.0;
++  static const badge = 16.0;
+ }
+ 
+ /// What the app's large cards, the dashboard's, the usage summary and the
+ /// requests detail pane, pad their content by: a phone's and a desktop's.
+ abstract final class LargeCardInsets {
+-  static const narrow = EdgeInsets.symmetric(horizontal: 20, vertical: 18);
+-  static const wide = EdgeInsets.symmetric(horizontal: 22, vertical: 20);
++  static const narrow = EdgeInsets.symmetric(horizontal: 22, vertical: 20);
++  static const wide = EdgeInsets.symmetric(horizontal: 24, vertical: 22);
+ }
+ 
+ final _groupedFormat = NumberFormat.decimalPattern('en');
+diff --git a/lib/views/proxies/card.dart b/lib/views/proxies/card.dart
+index 86e048b..90f484e 100644
+--- a/lib/views/proxies/card.dart
++++ b/lib/views/proxies/card.dart
+@@ -204,7 +204,7 @@ class ProxyCard extends ConsumerWidget {
+             key: key,
+             onPressed: () => _handleSelect(ref),
+             isSelected: inUse,
+-            padding: const EdgeInsets.symmetric(horizontal: 12),
++            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+             child: Column(
+               mainAxisSize: MainAxisSize.min,
+               crossAxisAlignment: CrossAxisAlignment.start,
 diff --git a/tool/package.dart b/tool/package.dart
 index 8321bcf..fa93152 100644
 --- a/tool/package.dart

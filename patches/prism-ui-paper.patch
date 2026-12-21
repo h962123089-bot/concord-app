@@ -1,57 +1,32 @@
---- a/plugins/prism_ui/lib/color.dart	2026-12-21 17:06:05.680358066 +0000
-+++ b/plugins/prism_ui/lib/color.dart	2026-12-21 17:06:05.682995693 +0000
-@@ -41,16 +41,18 @@
-       ? min(source.chroma / _tintDivisor, _maxTintChroma)
-       : null;
-   Color neutral(DynamicColor role, double maxChroma, [double? darkTone]) {
--    final palette = role.palette(scheme);
-     return Color(
-       Hct.from(
--        palette.hue,
--        tint ?? min(palette.chroma, maxChroma),
-+        _paperHue,
-+        tint ?? maxChroma,
-         (dark ? darkTone : null) ?? role.getTone(scheme),
-       ).toInt(),
-     );
-   }
+--- a/plugins/prism_ui/lib/shape.dart
++++ b/plugins/prism_ui/lib/shape.dart
+@@ -5,13 +5,13 @@
+   static const double none = 0;
+   static const double xs = 4;
+   static const double sm = 8;
+-  static const double md = 16;
+-  static const double lg = 20;
+-  static const double xl = 24;
+-  static const double xxl = 28;
++  static const double md = 18;
++  static const double lg = 24;
++  static const double xl = 28;
++  static const double xxl = 32;
  
-+  Color ink(double tone, double chroma) =>
-+      Color(Hct.from(_paperHue, chroma, tone).toInt());
-+
-   Color role(DynamicColor color) => Color(color.getArgb(scheme));
+   /// An inset grouped list's section, as iOS 27 rounds it.
+-  static const double listGroup = 26;
++  static const double listGroup = 28;
  
-   final paperChroma = dark ? _surfaceChroma : _paperChroma;
-@@ -78,15 +80,9 @@
-     onError: role(MaterialDynamicColors.onError),
-     errorContainer: role(MaterialDynamicColors.errorContainer),
-     onErrorContainer: role(MaterialDynamicColors.onErrorContainer),
--    outline: role(MaterialDynamicColors.outline),
--    onSurface: dark
--        ? Color(
--            MaterialDynamicColors.onSurface
--                .palette(scheme)
--                .get(_darkOnSurfaceTone),
--          )
--        : role(MaterialDynamicColors.onSurface),
--    onSurfaceVariant: role(MaterialDynamicColors.onSurfaceVariant),
-+    outline: ink(dark ? 60 : 50, 8),
-+    onSurface: ink(dark ? _darkOnSurfaceTone.toDouble() : 12, dark ? 6 : 10),
-+    onSurfaceVariant: ink(dark ? 80 : 32, 8),
-     inverseSurface: role(MaterialDynamicColors.inverseSurface),
-     onInverseSurface: role(MaterialDynamicColors.inverseOnSurface),
-     inversePrimary: role(MaterialDynamicColors.inversePrimary),
-@@ -220,9 +216,11 @@
-   );
- }
- 
--const _surfaceChroma = 3.0;
-+const _surfaceChroma = 7.0;
-+
-+const _paperChroma = 9.0;
- 
--const _paperChroma = 1.5;
-+const _paperHue = 78.0;
- 
- const _tintDivisor = 6.0;
- 
+   /// UIAlertController's corner on iOS 27, rounder than a sheet's.
+   static const double alert = 34;
+--- a/plugins/prism_ui/lib/card.dart
++++ b/plugins/prism_ui/lib/card.dart
+@@ -182,7 +182,7 @@
+         (_, true) => colorScheme.primary,
+         _ => fill ?? level.colorOf(colorScheme),
+       },
+-      shape: shape ?? AppShape.all(radius ?? AppCorner.md),
++      shape: shape ?? AppShape.all(radius ?? AppCorner.lg),
+       inkColor: _filled ? content.text : null,
+       ringColor: isError ? colorScheme.error : null,
+       padding: padding ?? EdgeInsets.zero,
