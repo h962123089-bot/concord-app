@@ -115,3 +115,16 @@ index c7122da..baa951c 100644
    static const tab = 16.0;
    static const tableHeader = 12.0;
    static const badge = 14.0;
+diff --git a/tool/package.dart b/tool/package.dart
+index 8321bcf..fa93152 100644
+--- a/tool/package.dart
++++ b/tool/package.dart
+@@ -269,7 +269,7 @@ Future<int> _package(ArgResults results) async {
+   final androidArches = os != ReleaseOs.android
+       ? const <ReleaseArch>[]
+       : arches.isEmpty
+-      ? const [ReleaseArch.arm64, ReleaseArch.armv7, ReleaseArch.amd64]
++      ? const [ReleaseArch.arm64]
+       : arches;
+   final arch = os == ReleaseOs.android
+       ? ReleaseArch.universal
