@@ -40,7 +40,7 @@ diff -ruN /tmp/prism_up/lib/list_text.dart plugins/prism_ui/lib/list_text.dart
      title: AppTextStyle.subheadline,
 diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
 --- a/plugins/prism_ui/lib/metrics.dart	2026-12-22 03:21:12.331042265 +0000
-+++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 02:55:00.835144864 +0000
++++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 03:22:23.554122373 +0000
 @@ -40,9 +40,9 @@
  class ListInsets {
    const ListInsets._({required this.margin, required this.leading});
@@ -48,9 +48,9 @@ diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
 -  static const compact = ListInsets._(margin: 16, leading: 16);
 -  static const regular = ListInsets._(margin: 20, leading: 16);
 -  static const wide = ListInsets._(margin: 20, leading: 20);
-+  static const compact = ListInsets._(margin: 18, leading: 18);
-+  static const regular = ListInsets._(margin: 22, leading: 18);
-+  static const wide = ListInsets._(margin: 24, leading: 22);
++  static const compact = ListInsets._(margin: 14, leading: 14);
++  static const regular = ListInsets._(margin: 16, leading: 14);
++  static const wide = ListInsets._(margin: 18, leading: 16);
  
    final double margin;
  
@@ -59,35 +59,27 @@ diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
  }
  
 -const listSectionGap = 35.0;
-+const listSectionGap = 30.0;
++const listSectionGap = 22.0;
  
  EdgeInsets listHeaderPaddingOf(BuildContext context) {
    final leading = ListInsets.of(context).leading;
-@@ -80,9 +80,9 @@
+@@ -80,8 +80,8 @@
  }
  
  /// iOS's least tap target, under any text size.
 -const listRowMinHeight = 44.0;
 -const listRowVerticalPadding = 15.5;
--const listTwoLineRowVerticalPadding = 10.0;
-+const listRowMinHeight = 52.0;
-+const listRowVerticalPadding = 18.0;
-+const listTwoLineRowVerticalPadding = 14.0;
++const listRowMinHeight = 46.0;
++const listRowVerticalPadding = 13.0;
+ const listTwoLineRowVerticalPadding = 10.0;
  
  /// How tall a `ListRow` stands around a title and an optional subtitle this
- /// tall, by default padded as one line or two.
-@@ -110,12 +110,12 @@
- /// hangs a leading glyph this far out of its inset so its ink starts on it,
- /// and sets the title one gap past the ink's right edge.
- const listLeadingGlyphInkInset = 2.25;
--const pageToolbarHeight = 72.0;
-+const pageToolbarHeight = 86.0;
- const sheetToolbarHeight = 48.0;
+@@ -115,7 +115,7 @@
  const sheetAppBarHeight = 68.0;
  
  /// Where a page's content starts below its app bar.
 -const appBarContentGap = 12.0;
-+const appBarContentGap = 16.0;
++const appBarContentGap = 10.0;
  
  /// How far into a page's bar a banner rests: 8 below a root page's title,
  /// whose line ends 51 into the bar, and clear of the bar's 44 buttons.

@@ -5110,7 +5110,7 @@ index 3b2ec8a..9652df1 100644
  const maxLogsLength = 1024;
  const maxRequestsLength = 2000;
 diff --git a/lib/common/layout.dart b/lib/common/layout.dart
-index 4163d04..2f5fa0b 100644
+index 4163d04..53f3234 100644
 --- a/lib/common/layout.dart
 +++ b/lib/common/layout.dart
 @@ -62,19 +62,19 @@ Size windowControlsOverPage({
@@ -5130,11 +5130,10 @@ index 4163d04..2f5fa0b 100644
  double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
      switch (viewMode) {
 -      ViewMode.mobile => 8.0,
--      ViewMode.laptop => 12.0,
++      ViewMode.mobile => 10.0,
+       ViewMode.laptop => 12.0,
 -      ViewMode.desktop => 16.0,
-+      ViewMode.mobile => 18.0,
-+      ViewMode.laptop => 20.0,
-+      ViewMode.desktop => 24.0,
++      ViewMode.desktop => 14.0,
      }.mAp(context);
  
  const profileItemMinWidth = 300.0;
