@@ -294,7 +294,7 @@ index d6d8e9c..bef257c 100644
                    ),
              ),
 diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
-index 6776fc0..046ee2e 100644
+index 6776fc0..37b49ad 100644
 --- a/plugins/prism_ui/lib/navigation_dock.dart
 +++ b/plugins/prism_ui/lib/navigation_dock.dart
 @@ -1,5 +1,5 @@
@@ -387,16 +387,16 @@ index 6776fc0..046ee2e 100644
 +          // the capsule, ColorOS floating-island style.
 +          filter: ImageFilter.compose(
 +            outer: const ColorFilter.matrix(<double>[
-+              1.35, -0.18, -0.06, 0, 0, //
-+              -0.12, 1.28, -0.06, 0, 0, //
-+              -0.12, -0.18, 1.42, 0, 0, //
++              1.18, -0.08, -0.03, 0, 0, //
++              -0.05, 1.14, -0.03, 0, 0, //
++              -0.05, -0.08, 1.22, 0, 0, //
 +              0, 0, 0, 1, 0,
 +            ]),
-+            inner: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
++            inner: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
 +          ),
 +          child: DecoratedBox(
 +            decoration: ShapeDecoration(
-+              color: dark ? const Color(0x8C23262E) : const Color(0x8AFFFFFF),
++              color: dark ? const Color(0x6623262E) : const Color(0x59FFFFFF),
 +              shape: AppShape.full.copyWith(
 +                side: BorderSide(
 +                  color: dark
@@ -591,7 +591,41 @@ index 6776fc0..046ee2e 100644
      final scaleX = swell * (1 + _pull.dx.abs() / panel.width * _pullStretch);
      final scaleY = swell * (1 + _pull.dy.abs() / panel.height * _pullStretch);
      final center = panel.center;
-@@ -1133,6 +1230,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+@@ -1060,13 +1157,27 @@ class _RenderPressTransform extends RenderProxyBox {
+       super.paint(context, offset);
+       return;
+     }
+-    layer = context.pushTransform(
+-      needsCompositing,
++    // Clip to a radius that grows with the press: a grouped row's fill is
++    // square where it joins its neighbours, and stretched or shifted it
++    // would otherwise show white right angles past the card's corners.
++    final radius =
++        math.min(28.0, size.shortestSide / 2) * clampDouble(_lift, 0, 1);
++    layer = context.pushTransform(needsCompositing, offset, _transform, (
++      context,
+       offset,
+-      _transform,
+-      super.paint,
+-      oldLayer: layer is TransformLayer ? layer as TransformLayer? : null,
+-    );
++    ) {
++      if (radius <= 0) {
++        super.paint(context, offset);
++        return;
++      }
++      context.pushClipRRect(
++        needsCompositing,
++        offset,
++        Offset.zero & size,
++        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
++        super.paint,
++      );
++    }, oldLayer: layer is TransformLayer ? layer as TransformLayer? : null);
+   }
+ 
+   // Keeps a pointer the swell has grown over, so a trembling one cannot flicker.
+@@ -1133,6 +1244,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
    int? _pointer;
    int? _pressedIndex;
    double _pressX = 0;
@@ -599,7 +633,7 @@ index 6776fc0..046ee2e 100644
    bool _dragging = false;
    bool _dropping = false;
    VelocityTracker? _tracker;
-@@ -1404,12 +1502,21 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+@@ -1404,12 +1516,21 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
    }
  
    void _handlePointerMove(PointerMoveEvent event) {
@@ -626,7 +660,7 @@ index 6776fc0..046ee2e 100644
    }
  
    void _handlePointerEnd(PointerEvent event) {
-@@ -1444,6 +1551,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+@@ -1444,6 +1565,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
      final index = _indexAt(_positionAt(localPosition));
      _pressedIndex = index;
      _pressX = localPosition.dx;
@@ -634,7 +668,7 @@ index 6776fc0..046ee2e 100644
      _dragging = false;
      _dropping = false;
      _lift.springTo(1, _liftSpring);
-@@ -1536,9 +1644,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+@@ -1536,9 +1658,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
        style: LiquidGlassStyle.pill(colorScheme),
        glow: _touchGlow,
        child: Surface(
@@ -645,7 +679,7 @@ index 6776fc0..046ee2e 100644
          shape: AppShape.full,
          // Raw pointers rather than recognizers: a drag has nothing to win the
          // arena from, and a tap waiting on one lifts the lens late.
-@@ -1731,36 +1837,37 @@ class _Lens extends StatelessWidget {
+@@ -1731,36 +1851,37 @@ class _Lens extends StatelessWidget {
  
    final Rect rect;
    final double lift;
@@ -704,7 +738,7 @@ index 6776fc0..046ee2e 100644
          ),
        ),
      );
-@@ -1853,7 +1960,9 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1853,7 +1974,9 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -715,7 +749,7 @@ index 6776fc0..046ee2e 100644
      final content = _LensTint(
        part: widget.part,
        lens: widget.lens,
-@@ -1862,7 +1971,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1862,7 +1985,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
        lift: widget.lift,
        parallax: widget.parallax,
        index: widget.index,
@@ -724,7 +758,7 @@ index 6776fc0..046ee2e 100644
        textDirection: Directionality.of(context),
        child: Padding(
          padding: const EdgeInsets.fromLTRB(
-@@ -1878,7 +1987,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1878,7 +2001,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
                widget.destination.glyph,
                size: _iconSize,
                color: color,

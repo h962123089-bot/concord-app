@@ -1,79 +1,3 @@
-diff --git a/.github/workflows/concord-android.yml b/.github/workflows/concord-android.yml
-new file mode 100644
-index 0000000..fe00cd3
---- /dev/null
-+++ b/.github/workflows/concord-android.yml
-@@ -0,0 +1,70 @@
-+name: concord-android
-+
-+on:
-+  workflow_dispatch:
-+  push:
-+    branches:
-+      - main
-+
-+permissions:
-+  contents: read
-+
-+env:
-+  FLUTTER_VERSION: '3.50.3'
-+  GO_VERSION: '1.27.3'
-+  NDK_VERSION: r28c
-+
-+jobs:
-+  apk:
-+    name: Android arm64 APK
-+    runs-on: ubuntu-latest
-+    steps:
-+      - name: Checkout
-+        uses: actions/checkout@v4
-+        with:
-+          submodules: recursive
-+
-+      - name: Setup Flutter
-+        uses: subosito/flutter-action@v2
-+        with:
-+          channel: stable
-+          flutter-version: ${{ env.FLUTTER_VERSION }}
-+          cache: true
-+
-+      - name: Setup Java
-+        uses: actions/setup-java@v4
-+        with:
-+          distribution: temurin
-+          java-version: '17'
-+
-+      - name: Setup Go
-+        uses: actions/setup-go@v5
-+        with:
-+          go-version: ${{ env.GO_VERSION }}
-+          cache: false
-+
-+      - name: Setup NDK
-+        uses: nttld/setup-ndk@v1
-+        id: ndk
-+        with:
-+          ndk-version: ${{ env.NDK_VERSION }}
-+          link-to-sdk: true
-+
-+      - name: Setup Rust
-+        uses: dtolnay/rust-toolchain@stable
-+        with:
-+          targets: aarch64-linux-android
-+
-+      - name: Install dependencies
-+        run: flutter pub get
-+
-+      - name: Build APK
-+        env:
-+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-+        run: flutter build apk --release --target-platform android-arm64
-+
-+      - name: Upload APK
-+        uses: actions/upload-artifact@v4
-+        with:
-+          name: concord-arm64-apk
-+          path: build/app/outputs/flutter-apk/app-release.apk
 diff --git a/.gitmodules b/.gitmodules
 index 3806c70..3950695 100644
 --- a/.gitmodules
@@ -19245,7 +19169,7 @@ index c55188f..51b0935 100644
    const _FontFamilyItem();
  
 diff --git a/lib/views/theme_preview.dart b/lib/views/theme_preview.dart
-index 4b18491..da903fd 100644
+index 4b18491..ca3a7ff 100644
 --- a/lib/views/theme_preview.dart
 +++ b/lib/views/theme_preview.dart
 @@ -384,8 +384,6 @@ class _MiniScreenPainter extends CustomPainter {
@@ -19269,7 +19193,7 @@ index 4b18491..da903fd 100644
 +      _fill(
 +        canvas,
 +        geometry.bar,
-+        dock.withValues(alpha: 0.55),
++        dock.withValues(alpha: 0.38),
 +        AppShape.full,
 +        shadows: [shadow],
 +      );
@@ -19386,7 +19310,7 @@ index 4b18491..da903fd 100644
         inset = SurfaceLevel.inset.colorOf(colorScheme),
         text = colorScheme.onSurface.withValues(alpha: 0.72),
         line = colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-@@ -718,21 +677,8 @@ class _PageSketch {
+@@ -718,23 +677,11 @@ class _PageSketch {
      final buttonX = width - 3;
      final buttonY = y + 3.1;
      _block(status, card);
@@ -19407,8 +19331,58 @@ index 4b18491..da903fd 100644
 -    }
 +    _dot(buttonX, buttonY, 0.55, colorScheme.onPrimary);
      _pill(1, y + 0.9, 3, 0.7, line);
-     _dot(1.9, y + 3, 0.9, inset);
+-    _dot(1.9, y + 3, 0.9, inset);
++    _dot(1.9, y + 3, 0.9, const Color(0xFFE03A3A));
++    _pill(1.05, y + 3, 1.7, 0.85, Colors.white);
      _pill(3.5, y + 2.3, 5, 0.9, text);
+     _pill(3.5, y + 3.5, 2.4, 0.7, inset);
+     _pill(1, y + 4.8, 2.4, 0.7, line);
+@@ -748,7 +695,8 @@ class _PageSketch {
+       final x = 1 + i * (tileWidth + 0.6);
+       final tile = _rect(x, y + 2.1, tileWidth, 2.9);
+       _block(tile, inset, extent: 2.9);
+-      _pill(x + 0.6, y + 2.65, 2.4, 0.7, line);
++      _pill(x + 0.6, y + 2.5, 1.1, 1.1, text);
++      _pill(x + 1.9, y + 2.85, 1.6, 0.55, line);
+       _speedGraph(
+         tile,
+         phase: i * 1.7,
+@@ -852,7 +800,14 @@ class _PageSketch {
+         0.7,
+         colorScheme.primary.withValues(alpha: 0.16),
+       );
+-      _pill(1, y + 1.7, 3, 0.5, faint);
++      _pill(1, y + 1.85, width - 2, 0.42, faint);
++      _pill(
++        1,
++        y + 1.85,
++        (width - 2) * (0.72 - i * 0.18),
++        0.42,
++        colorScheme.primary,
++      );
+       _pill(width - 4.1, y + 1.15, 1.6, 0.5, faint);
+       if (i == 0) {
+         _dot(width - 1.4, y + 1.4, 0.6, colorScheme.primary);
+@@ -870,7 +825,18 @@ class _PageSketch {
+       _block(_rect(0, y, width, rows * rowHeight), card);
+       for (var i = 0; i < rows; i++) {
+         final row = y + i * rowHeight;
+-        _dot(1.3, row + rowHeight / 2, 0.45, line);
++        _dot(
++          1.3,
++          row + rowHeight / 2,
++          0.72,
++          const [
++            Color(0xFF0B57D0),
++            Color(0xFF4F7DF9),
++            Color(0xFF0E7CC4),
++            Color(0xFF5B6B82),
++          ][(i + rows) % 4],
++        );
++        _dot(1.3, row + rowHeight / 2, 0.28, Colors.white);
+         _pill(2.6, row + 0.85, 4 + (i * 3 + rows) % 4, 0.7, line);
+         if (i < rows - 1) {
+           canvas.drawRect(
 diff --git a/lib/views/tools.dart b/lib/views/tools.dart
 index 144bfda..04f6b1d 100644
 --- a/lib/views/tools.dart
