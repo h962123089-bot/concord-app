@@ -12,20 +12,55 @@ index 013a83a..f084274 100644
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
 diff --git a/plugins/prism_ui/lib/color.dart b/plugins/prism_ui/lib/color.dart
-index 7a5f48d..1542ada 100644
+index 7a5f48d..c03ef28 100644
 --- a/plugins/prism_ui/lib/color.dart
 +++ b/plugins/prism_ui/lib/color.dart
-@@ -213,8 +213,8 @@ GlyphFills _glyphFills(
+@@ -187,35 +187,18 @@ GlyphFills _glyphFills(
+     );
+   }
+ 
+-  final main = Hct.fromInt(primary.toARGB32());
+-  final chroma = clampDouble(main.chroma, 32, 100);
+-  final inkTone = scheme.variant == Variant.tonalSpot ? 20.0 : 10.0;
+-  GlyphFill fill(double hue, double chroma, double tone) => (
+-    Color(Hct.from(hue, chroma, tone).toInt()),
+-    onPrimary == Colors.white
+-        ? onPrimary
+-        : Color(Hct.from(hue, chroma, inkTone).toInt()),
+-  );
+-  GlyphFill rotated(double offset) {
+-    final hue = (seed.hue + offset) % 360;
+-    final error = scheme.errorPalette.hue;
+-    final distance = (hue - error + 180) % 360 - 180;
+-    final safeHue = distance.abs() < 35
+-        ? (error + offset.sign * 45) % 360
+-        : hue;
+-    return fill(safeHue, chroma, main.tone);
+-  }
+-
+-  // A near-gray primary needs a tone step to separate it from the neutral.
+-  final neutralTone = main.chroma < 24
+-      ? main.tone + (onPrimary == Colors.white ? -14 : 14)
+-      : main.tone;
++  // Fixed blue-family plates, after ColorOS settings: rotating the seed hue
++  // turned a blue seed teal one way and purple the other, so the rows never
++  // read as one palette. Only lightness follows the brightness.
++  final tone = scheme.isDark ? 62.0 : 45.0;
++  GlyphFill plate(double hue, double chroma, double toneOffset) =>
++      (Color(Hct.from(hue, chroma, tone + toneOffset).toInt()), Colors.white);
    return GlyphFills(
      (tone) => switch (tone) {
-       GlyphTone.connection => (primary, onPrimary),
+-      GlyphTone.connection => (primary, onPrimary),
 -      GlyphTone.data => rotated(108),
 -      GlyphTone.settings => rotated(-60),
-+      GlyphTone.data => rotated(30),
-+      GlyphTone.settings => rotated(-30),
-       GlyphTone.system => fill(seed.hue, min(chroma / 4, 12), neutralTone),
+-      GlyphTone.system => fill(seed.hue, min(chroma / 4, 12), neutralTone),
++      GlyphTone.connection => plate(258, 72, 0),
++      GlyphTone.data => plate(242, 64, 6),
++      GlyphTone.settings => plate(228, 66, 2),
++      GlyphTone.system => plate(250, 22, -2),
      },
    );
+ }
 diff --git a/plugins/prism_ui/lib/glyph_badge.dart b/plugins/prism_ui/lib/glyph_badge.dart
 index 7e0dfb7..96c0037 100644
 --- a/plugins/prism_ui/lib/glyph_badge.dart
@@ -259,7 +294,7 @@ index d6d8e9c..bef257c 100644
                    ),
              ),
 diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
-index 6776fc0..7477682 100644
+index 6776fc0..046ee2e 100644
 --- a/plugins/prism_ui/lib/navigation_dock.dart
 +++ b/plugins/prism_ui/lib/navigation_dock.dart
 @@ -1,5 +1,5 @@
@@ -311,16 +346,19 @@ index 6776fc0..7477682 100644
  const double _jellyBrake = 25;
  const double _jellySquash = 0.15;
  const double _jellyAspect = 1.4;
-@@ -67,7 +66,7 @@ const double _glowPeak = 0.06;
+@@ -67,7 +66,10 @@ const double _glowPeak = 0.06;
  const double _glowWash = 0.7;
  const double _overdrag = 0.35;
  const double _pullLimit = 7 / 32;
 -const double _pullStretch = 0.5;
 +const double _pullStretch = 0.9;
++const double _pressYieldDistance = 16;
++const double _pressScrollDistance = 10;
++const double _pressYieldSpeed = 900;
  const _flingProjection = Duration(milliseconds: 100);
  final _trackSpring = SpringDescription.withDurationAndBounce(
    duration: const Duration(milliseconds: 120),
-@@ -472,21 +471,44 @@ class _DockSurface extends StatelessWidget {
+@@ -472,21 +474,44 @@ class _DockSurface extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
@@ -376,7 +414,7 @@ index 6776fc0..7477682 100644
      );
    }
  }
-@@ -651,6 +673,7 @@ class ElasticPress extends StatefulWidget {
+@@ -651,6 +676,7 @@ class ElasticPress extends StatefulWidget {
      this.enabled = true,
      this.pullPastEdges = false,
      this.maxGrowth = _maxPressGrowth,
@@ -384,7 +422,7 @@ index 6776fc0..7477682 100644
      this.maxPull,
      this.panelOf,
      required this.child,
-@@ -659,6 +682,10 @@ class ElasticPress extends StatefulWidget {
+@@ -659,6 +685,10 @@ class ElasticPress extends StatefulWidget {
    final bool enabled;
    final bool pullPastEdges;
    final double maxGrowth;
@@ -395,7 +433,107 @@ index 6776fc0..7477682 100644
    final double? maxPull;
  
    /// Where the pressed panel lies in this box, when the box is larger.
-@@ -870,6 +897,7 @@ class _ElasticPressState extends State<ElasticPress>
+@@ -750,7 +780,12 @@ class _ElasticPressState extends State<ElasticPress>
+   int? _pointer;
+   var _hovers = 0;
+   Offset _origin = Offset.zero;
++  Offset _downGlobal = Offset.zero;
++  Offset _lastGlobal = Offset.zero;
++  Duration _lastMoveAt = Duration.zero;
+   bool _releasing = false;
++  bool _scrollsVertically = false;
++  bool _scrollsHorizontally = false;
+ 
+   @override
+   void initState() {
+@@ -780,19 +815,73 @@ class _ElasticPressState extends State<ElasticPress>
+       return;
+     }
+     _pointer = event.pointer;
++    _downGlobal = event.position;
++    _lastGlobal = event.position;
++    _lastMoveAt = event.timeStamp;
++    _scrollsVertically = false;
++    _scrollsHorizontally = false;
++    for (
++      var scrollable = context.findAncestorStateOfType<ScrollableState>();
++      scrollable != null;
++      scrollable = scrollable.context.findAncestorStateOfType<ScrollableState>()
++    ) {
++      final position = scrollable.position;
++      if (!position.hasContentDimensions ||
++          !position.physics.shouldAcceptUserOffset(position)) {
++        continue;
++      }
++      if (position.axis == Axis.vertical) {
++        _scrollsVertically = true;
++      } else {
++        _scrollsHorizontally = true;
++      }
++    }
+     _swell(event.localPosition);
+   }
+ 
+-  // A pointer's events keep reaching the hit-test path recorded at its down,
+-  // so a press removed mid-gesture still hears its moves and release.
++  // Raw pointers never enter the gesture arena. Once movement reads as a
++  // scroll, though, the paint transform must also let go: otherwise the
++  // control keeps squeezing and following the finger while the page moves
++  // underneath it, which feels like the two are fighting.
+   void _handlePointerMove(PointerMoveEvent event) {
+     if (!mounted || event.pointer != _pointer) {
+       return;
+     }
+-    _pullToward(event.localPosition);
++    final delta = event.position - _downGlobal;
++    final elapsed =
++        (event.timeStamp - _lastMoveAt).inMicroseconds /
++        Duration.microsecondsPerSecond;
++    final speed = elapsed > 0
++        ? (event.position - _lastGlobal).distance / elapsed
++        : 0.0;
++    _lastGlobal = event.position;
++    _lastMoveAt = event.timeStamp;
++    final verticalScroll =
++        _scrollsVertically &&
++        delta.dy.abs() >= _pressScrollDistance &&
++        delta.dy.abs() > delta.dx.abs() * 1.15;
++    final horizontalScroll =
++        _scrollsHorizontally &&
++        delta.dx.abs() >= _pressScrollDistance &&
++        delta.dx.abs() > delta.dy.abs() * 1.15;
++    final fastScroll =
++        speed >= _pressYieldSpeed &&
++        delta.distance >= 7 &&
++        ((verticalScroll ||
++                _scrollsVertically && delta.dy.abs() > delta.dx.abs()) ||
++            (horizontalScroll ||
++                _scrollsHorizontally && delta.dx.abs() > delta.dy.abs()));
++    if (verticalScroll ||
++        horizontalScroll ||
++        fastScroll ||
++        delta.distance >= _pressYieldDistance) {
++      _release();
++      return;
++    }
++    _pullToward(event.localPosition, delta);
+   }
+ 
+-  void _pullToward(Offset position) {
++  void _pullToward(Offset position, [Offset? globalDelta]) {
+     final box = context.findRenderObject()! as RenderBox;
+     final panel = widget.panelOf?.call(box) ?? Offset.zero & box.size;
+     final limit = widget.maxPull ?? panel.shortestSide * _pullLimit;
+@@ -802,7 +891,7 @@ class _ElasticPressState extends State<ElasticPress>
+                 position.dx.clamp(panel.left, panel.right),
+                 position.dy.clamp(panel.top, panel.bottom),
+               )
+-        : position - _origin;
++        : globalDelta ?? position - _origin;
+     _pullX.springTo(_rubberBand(pull.dx, limit), _trackSpring);
+     _pullY.springTo(_rubberBand(pull.dy, limit), _trackSpring);
+   }
+@@ -870,6 +959,7 @@ class _ElasticPressState extends State<ElasticPress>
          press: _lift.value,
          pull: Offset(_pullX.value, _pullY.value),
          maxGrowth: widget.maxGrowth,
@@ -403,7 +541,7 @@ index 6776fc0..7477682 100644
          panelOf: widget.panelOf,
          child: child,
        ),
-@@ -960,6 +988,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+@@ -960,6 +1050,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
      double? press,
      required this.pull,
      this.maxGrowth = _maxPressGrowth,
@@ -411,7 +549,7 @@ index 6776fc0..7477682 100644
      this.panelOf,
      super.child,
    }) : press = press ?? lift;
-@@ -968,12 +997,14 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+@@ -968,12 +1059,14 @@ class _PressTransform extends SingleChildRenderObjectWidget {
    final double press;
    final Offset pull;
    final double maxGrowth;
@@ -426,7 +564,7 @@ index 6776fc0..7477682 100644
        ..panelOf = panelOf;
    }
  
-@@ -987,6 +1018,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+@@ -987,6 +1080,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
        ..press = press
        ..pull = pull
        ..maxGrowth = maxGrowth
@@ -434,7 +572,7 @@ index 6776fc0..7477682 100644
        ..panelOf = panelOf;
    }
  }
-@@ -1004,6 +1036,7 @@ class _RenderPressTransform extends RenderProxyBox {
+@@ -1004,6 +1098,7 @@ class _RenderPressTransform extends RenderProxyBox {
    double _press;
    Offset _pull;
    double maxGrowth = _maxPressGrowth;
@@ -442,7 +580,7 @@ index 6776fc0..7477682 100644
    Rect Function(RenderBox box)? panelOf;
    final _followers = <VoidCallback>[];
  
-@@ -1042,7 +1075,9 @@ class _RenderPressTransform extends RenderProxyBox {
+@@ -1042,7 +1137,9 @@ class _RenderPressTransform extends RenderProxyBox {
      final panel = panelOf?.call(this) ?? Offset.zero & size;
      final swell =
          1 +
@@ -453,7 +591,50 @@ index 6776fc0..7477682 100644
      final scaleX = swell * (1 + _pull.dx.abs() / panel.width * _pullStretch);
      final scaleY = swell * (1 + _pull.dy.abs() / panel.height * _pullStretch);
      final center = panel.center;
-@@ -1536,9 +1571,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+@@ -1133,6 +1230,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+   int? _pointer;
+   int? _pressedIndex;
+   double _pressX = 0;
++  double _pressY = 0;
+   bool _dragging = false;
+   bool _dropping = false;
+   VelocityTracker? _tracker;
+@@ -1404,12 +1502,21 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+   }
+ 
+   void _handlePointerMove(PointerMoveEvent event) {
+-    if (event.pointer == _pointer) {
+-      _tracker?.addPosition(event.timeStamp, event.localPosition);
+-      _glowAt = event.localPosition;
+-      _shine();
+-      _slide(event.localPosition);
++    if (event.pointer != _pointer) {
++      return;
+     }
++    if (!_dragging) {
++      final dx = (event.localPosition.dx - _pressX).abs();
++      final dy = (event.localPosition.dy - _pressY).abs();
++      if (dy >= 12 && dy > dx * 1.2) {
++        _endPress();
++        return;
++      }
++    }
++    _tracker?.addPosition(event.timeStamp, event.localPosition);
++    _glowAt = event.localPosition;
++    _shine();
++    _slide(event.localPosition);
+   }
+ 
+   void _handlePointerEnd(PointerEvent event) {
+@@ -1444,6 +1551,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
+     final index = _indexAt(_positionAt(localPosition));
+     _pressedIndex = index;
+     _pressX = localPosition.dx;
++    _pressY = localPosition.dy;
+     _dragging = false;
+     _dropping = false;
+     _lift.springTo(1, _liftSpring);
+@@ -1536,9 +1644,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
        style: LiquidGlassStyle.pill(colorScheme),
        glow: _touchGlow,
        child: Surface(
@@ -464,7 +645,7 @@ index 6776fc0..7477682 100644
          shape: AppShape.full,
          // Raw pointers rather than recognizers: a drag has nothing to win the
          // arena from, and a tap waiting on one lifts the lens late.
-@@ -1731,36 +1764,37 @@ class _Lens extends StatelessWidget {
+@@ -1731,36 +1837,37 @@ class _Lens extends StatelessWidget {
  
    final Rect rect;
    final double lift;
@@ -523,7 +704,7 @@ index 6776fc0..7477682 100644
          ),
        ),
      );
-@@ -1853,7 +1887,9 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1853,7 +1960,9 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -534,7 +715,7 @@ index 6776fc0..7477682 100644
      final content = _LensTint(
        part: widget.part,
        lens: widget.lens,
-@@ -1862,7 +1898,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1862,7 +1971,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
        lift: widget.lift,
        parallax: widget.parallax,
        index: widget.index,
@@ -543,7 +724,7 @@ index 6776fc0..7477682 100644
        textDirection: Directionality.of(context),
        child: Padding(
          padding: const EdgeInsets.fromLTRB(
-@@ -1878,7 +1914,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
+@@ -1878,7 +1987,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
                widget.destination.glyph,
                size: _iconSize,
                color: color,
@@ -641,9 +822,18 @@ index cbba6c9..83ff1fe 100644
  
    Widget _themedContent(
 diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.dart
-index b5e9eea..cdfd18a 100644
+index b5e9eea..abf7516 100644
 --- a/plugins/prism_ui/lib/scaffold.dart
 +++ b/plugins/prism_ui/lib/scaffold.dart
+@@ -452,7 +452,7 @@ class AppBarActionButton extends StatelessWidget {
+ const double appBarActionSpace = 4;
+ 
+ const double barButtonGap = 8;
+-const double _headerOverhang = 16;
++const double _headerOverhang = 6;
+ const double _iconButtonTapPadding = 4;
+ 
+ /// Where a filled button sits from the app bar edge, leading included: the
 @@ -555,34 +555,59 @@ class _ScaffoldFrame extends StatelessWidget {
          padding: bodyData.padding.copyWith(top: barHeight),
        );
@@ -759,16 +949,17 @@ index 7251383..5122efd 100644
    /// UIAlertController's corner on iOS 27, rounder than a sheet's.
    static const double alert = 34;
 diff --git a/plugins/prism_ui/lib/sheet_header.dart b/plugins/prism_ui/lib/sheet_header.dart
-index d5a19e0..00b1202 100644
+index d5a19e0..eccdd59 100644
 --- a/plugins/prism_ui/lib/sheet_header.dart
 +++ b/plugins/prism_ui/lib/sheet_header.dart
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
++import 'dart:math' as math;
 +import 'dart:ui' show ImageFilter;
 +
  import 'package:flutter/foundation.dart';
  import 'package:flutter/rendering.dart';
  import 'package:flutter/widgets.dart';
-@@ -77,7 +79,7 @@ class FloatingHeader extends StatelessWidget {
+@@ -77,7 +80,7 @@ class FloatingHeader extends StatelessWidget {
      required this.child,
    });
  
@@ -777,24 +968,28 @@ index d5a19e0..00b1202 100644
    static const _fadeSteps = 8;
  
    final Color backgroundColor;
-@@ -108,6 +110,16 @@ class FloatingHeader extends StatelessWidget {
+@@ -85,6 +88,9 @@ class FloatingHeader extends StatelessWidget {
+   final double overhang;
+   final Widget child;
+ 
++  static double _sigmaAt(double t) =>
++      1.2 + 16.8 * math.pow(1 - t, 1.6).toDouble();
++
+   Gradient _scrimOf(double height) {
+     final start = (height - overhang) * fadeStart / height;
+     final stops = <double>[0];
+@@ -108,6 +114,10 @@ class FloatingHeader extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
-+    // Progressive blur, restored: bands of decreasing sigma from the top,
-+    // under a gradient scrim that fades out past the foot, so content
-+    // dissolves as it scrolls under the bar instead of hitting a flat
-+    // frosted slab.
-+    const bands = <(double, double, double)>[
-+      (0, 0.45, 24),
-+      (0.45, 0.7, 15),
-+      (0.7, 0.9, 8),
-+      (0.9, 1, 3),
-+    ];
++    // Progressive blur: many thin bands whose sigma eases down in steps too
++    // small to see, under a gradient scrim. Four coarse bands left a visible
++    // horizontal seam wherever the sigma jumped.
++    const bandCount = 28;
      return Stack(
        clipBehavior: Clip.none,
        children: [
-@@ -118,11 +130,34 @@ class FloatingHeader extends StatelessWidget {
+@@ -118,11 +128,34 @@ class FloatingHeader extends StatelessWidget {
            bottom: -overhang,
            child: IgnorePointer(
              child: LayoutBuilder(
@@ -807,17 +1002,17 @@ index d5a19e0..00b1202 100644
 +                final height = constraints.maxHeight;
 +                return Stack(
 +                  children: [
-+                    for (final (from, to, sigma) in bands)
++                    for (var i = 0; i < bandCount; i++)
 +                      Positioned(
-+                        top: height * from,
++                        top: height * i / bandCount,
 +                        left: 0,
 +                        right: 0,
-+                        height: height * (to - from) + 1,
++                        height: height / bandCount + 0.5,
 +                        child: ClipRect(
 +                          child: BackdropFilter(
 +                            filter: ImageFilter.blur(
-+                              sigmaX: sigma,
-+                              sigmaY: sigma,
++                              sigmaX: _sigmaAt((i + 0.5) / bandCount),
++                              sigmaY: _sigmaAt((i + 0.5) / bandCount),
 +                            ),
 +                            child: const SizedBox.expand(),
 +                          ),
