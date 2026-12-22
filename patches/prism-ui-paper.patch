@@ -30,3 +30,56 @@
        inkColor: _filled ? content.text : null,
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
+--- a/plugins/prism_ui/lib/navigation_bar.dart
++++ b/plugins/prism_ui/lib/navigation_bar.dart
+@@ -25,13 +25,13 @@
+   final int selectedIndex;
+   final ValueChanged<int> onDestinationSelected;
+ 
+-  static const _height = 80.0;
++  static const _height = 84.0;
+ 
+   @override
+   Widget build(BuildContext context) {
+     final colorScheme = context.colorScheme;
+     return Surface(
+-      color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
++      color: colorScheme.surfaceContainerLow,
+       child: SafeArea(
+         child: SizedBox(
+           height: _height,
+@@ -70,7 +70,6 @@
+   @override
+   Widget build(BuildContext context) {
+     final colorScheme = context.colorScheme;
+-    final floating = SurfaceLevel.floatingOf(colorScheme);
+     return Semantics(
+       button: true,
+       selected: selected,
+@@ -96,7 +95,7 @@
+                         scaleX: t,
+                         child: DecoratedBox(
+                           decoration: ShapeDecoration(
+-                            color: floating.next.colorOf(colorScheme),
++                            color: colorScheme.primaryContainer,
+                             shape: AppShape.full,
+                           ),
+                           child: const SizedBox.expand(),
+@@ -108,7 +107,7 @@
+                     data: IconThemeData(
+                       size: 24,
+                       color: selected
+-                          ? colorScheme.primary
++                          ? colorScheme.onPrimaryContainer
+                           : colorScheme.onSurfaceVariant,
+                     ),
+                     child: destination.icon,
+@@ -124,7 +123,7 @@
+                   .of(context, emphasized: true)
+                   .copyWith(
+                     color: selected
+-                        ? colorScheme.onSurface
++                        ? colorScheme.primary
+                         : colorScheme.onSurfaceVariant,
+                   ),
+             ),
