@@ -1,6 +1,6 @@
-diff -ruN /tmp/prism_up/lib/card.dart plugins/prism_ui/lib/card.dart
---- a/plugins/prism_ui/lib/card.dart	2026-12-22 03:21:12.319042265 +0000
-+++ b/plugins/prism_ui/lib/card.dart	2026-12-22 02:55:00.836296893 +0000
+diff --git a/plugins/prism_ui/lib/card.dart b/plugins/prism_ui/lib/card.dart
+--- a/plugins/prism_ui/lib/card.dart	2026-12-22 04:11:19.896431959 +0000
++++ b/plugins/prism_ui/lib/card.dart	2026-12-22 04:11:19.973431958 +0000
 @@ -182,7 +182,7 @@
          (_, true) => colorScheme.primary,
          _ => fill ?? level.colorOf(colorScheme),
@@ -10,21 +10,116 @@ diff -ruN /tmp/prism_up/lib/card.dart plugins/prism_ui/lib/card.dart
        inkColor: _filled ? content.text : null,
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
-diff -ruN /tmp/prism_up/lib/list.dart plugins/prism_ui/lib/list.dart
---- a/plugins/prism_ui/lib/list.dart	2026-12-22 03:21:12.330042265 +0000
-+++ b/plugins/prism_ui/lib/list.dart	2026-12-22 02:55:47.422211796 +0000
-@@ -71,7 +71,7 @@
+diff --git a/plugins/prism_ui/lib/glyph_badge.dart b/plugins/prism_ui/lib/glyph_badge.dart
+--- a/plugins/prism_ui/lib/glyph_badge.dart	2026-12-22 04:11:19.899431959 +0000
++++ b/plugins/prism_ui/lib/glyph_badge.dart	2026-12-22 04:11:19.995269305 +0000
+@@ -23,7 +23,7 @@
+   Widget build(BuildContext context) {
+     final (plate, color) = context.colorScheme.glyphFills.of(tone);
+     return DecoratedBox(
+-      decoration: ShapeDecoration(color: plate, shape: AppShape.sm),
++      decoration: ShapeDecoration(color: plate, shape: AppShape.circle),
+       child: SizedBox.square(
+         dimension: listBadgeSize,
+         child: Center(
+diff --git a/plugins/prism_ui/lib/lens_content.dart b/plugins/prism_ui/lib/lens_content.dart
+--- a/plugins/prism_ui/lib/lens_content.dart	2026-12-22 04:11:19.900516052 +0000
++++ b/plugins/prism_ui/lib/lens_content.dart	2026-12-22 04:11:20.009018680 +0000
+@@ -1,7 +1,6 @@
+ import 'dart:math' as math;
+ 
+ import 'package:flutter/widgets.dart';
+-import 'package:prism_ui/context.dart';
+ import 'package:prism_ui/liquid_glass.dart';
+ import 'package:prism_ui/shape.dart';
+ 
+@@ -28,31 +27,17 @@
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final amount = seen(lift);
++    // No liquid glass: the selection stays a solid capsule at every lift.
+     final fill = this.fill;
+-    final body = fill == null
+-        ? null
+-        : DecoratedBox(
+-            decoration: ShapeDecoration(
+-              color: fill.withValues(alpha: fill.a * (1 - amount)),
+-              shape: AppShape.full,
+-            ),
+-          );
+-    if (amount == 0) {
+-      return body ?? const SizedBox.shrink();
++    if (fill == null) {
++      return const SizedBox.shrink();
+     }
+-    return LiquidGlass(
+-      style: LiquidGlassStyle.lens(
+-        context.colorScheme,
+-      ).copyWith(dispersion: dispersion).scale(amount),
+-      // The pane casts it only outside itself; a decoration's fills the whole
+-      // shape and shows through the clear lens as a grey smudge.
+-      shadows: [
+-        shadow.copyWith(
+-          color: shadow.color.withValues(alpha: shadow.color.a * amount),
+-        ),
+-      ],
+-      child: body,
++    return DecoratedBox(
++      decoration: ShapeDecoration(
++        color: fill,
++        shape: AppShape.full,
++        shadows: [shadow],
++      ),
+     );
+   }
+ }
+diff --git a/plugins/prism_ui/lib/liquid_glass.dart b/plugins/prism_ui/lib/liquid_glass.dart
+--- a/plugins/prism_ui/lib/liquid_glass.dart	2026-12-22 04:11:19.901431959 +0000
++++ b/plugins/prism_ui/lib/liquid_glass.dart	2026-12-22 04:11:20.010980000 +0000
+@@ -67,13 +67,12 @@
+   final bool enabled;
+   final LiquidGlassQuality quality;
+ 
+-  static bool of(BuildContext context) => _of(context)?.enabled ?? false;
++  // Liquid glass is removed: every caller falls back to plain frosted
++  // surfaces (translucent fill plus blur, no refraction or rainbow sheen).
++  static bool of(BuildContext context) => false;
+ 
+   static LiquidGlassQuality qualityOf(BuildContext context) =>
+-      _of(context)?.quality ?? LiquidGlassQuality.ultra;
+-
+-  static LiquidGlassScope? _of(BuildContext context) =>
+-      context.dependOnInheritedWidgetOfExactType<LiquidGlassScope>();
++      LiquidGlassQuality.standard;
+ 
+   @override
+   bool updateShouldNotify(LiquidGlassScope oldWidget) =>
+diff --git a/plugins/prism_ui/lib/list.dart b/plugins/prism_ui/lib/list.dart
+--- a/plugins/prism_ui/lib/list.dart	2026-12-22 04:11:19.901431959 +0000
++++ b/plugins/prism_ui/lib/list.dart	2026-12-22 04:11:20.012620318 +0000
+@@ -4,6 +4,7 @@
+ import 'package:flutter/rendering.dart';
+ import 'package:flutter/scheduler.dart';
+ import 'package:flutter/widgets.dart';
++import 'package:prism_ui/typography.dart';
+ import 'package:prism_ui/card_surface.dart';
+ import 'package:prism_ui/checkbox.dart';
+ import 'package:prism_ui/common_button.dart';
+@@ -69,8 +70,8 @@
+       title,
+       maxLines: 2,
        overflow: TextOverflow.ellipsis,
-       style: header
-           .of(context, emphasized: true)
--          .copyWith(color: context.colorScheme.onSurfaceVariant),
-+          .copyWith(color: context.colorScheme.onSurface),
+-      style: header
+-          .of(context, emphasized: true)
++      style: AppTextStyle.subheadline
++          .of(context)
+           .copyWith(color: context.colorScheme.onSurfaceVariant),
      );
      return HeaderWithActions(
-       padding: EdgeInsets.fromLTRB(
-diff -ruN /tmp/prism_up/lib/list_text.dart plugins/prism_ui/lib/list_text.dart
---- a/plugins/prism_ui/lib/list_text.dart	2026-12-22 03:21:12.331042265 +0000
-+++ b/plugins/prism_ui/lib/list_text.dart	2026-12-22 02:55:47.421924235 +0000
+diff --git a/plugins/prism_ui/lib/list_text.dart b/plugins/prism_ui/lib/list_text.dart
+--- a/plugins/prism_ui/lib/list_text.dart	2026-12-22 04:11:19.902431959 +0000
++++ b/plugins/prism_ui/lib/list_text.dart	2026-12-22 04:11:20.016538650 +0000
 @@ -3,9 +3,9 @@
  
  enum ListTextScale {
@@ -38,9 +133,9 @@ diff -ruN /tmp/prism_up/lib/list_text.dart plugins/prism_ui/lib/list_text.dart
    ),
    compact(
      title: AppTextStyle.subheadline,
-diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
---- a/plugins/prism_ui/lib/metrics.dart	2026-12-22 03:21:12.331042265 +0000
-+++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 03:22:23.554122373 +0000
+diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.dart
+--- a/plugins/prism_ui/lib/metrics.dart	2026-12-22 04:11:19.902431959 +0000
++++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 04:11:20.018431957 +0000
 @@ -40,9 +40,9 @@
  class ListInsets {
    const ListInsets._({required this.margin, required this.leading});
@@ -83,9 +178,9 @@ diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
  
  /// How far into a page's bar a banner rests: 8 below a root page's title,
  /// whose line ends 51 into the bar, and clear of the bar's 44 buttons.
-diff -ruN /tmp/prism_up/lib/navigation_bar.dart plugins/prism_ui/lib/navigation_bar.dart
---- a/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 03:21:12.332042265 +0000
-+++ b/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 02:55:00.836469552 +0000
+diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/navigation_bar.dart
+--- a/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 04:11:19.902431959 +0000
++++ b/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 04:11:20.019633258 +0000
 @@ -25,13 +25,13 @@
    final int selectedIndex;
    final ValueChanged<int> onDestinationSelected;
@@ -140,9 +235,180 @@ diff -ruN /tmp/prism_up/lib/navigation_bar.dart plugins/prism_ui/lib/navigation_
                          : colorScheme.onSurfaceVariant,
                    ),
              ),
-diff -ruN /tmp/prism_up/lib/press_surface.dart plugins/prism_ui/lib/press_surface.dart
---- a/plugins/prism_ui/lib/press_surface.dart	2026-12-22 03:21:12.337042265 +0000
-+++ b/plugins/prism_ui/lib/press_surface.dart	2026-12-22 03:20:28.456066353 +0000
+diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
+--- a/plugins/prism_ui/lib/navigation_dock.dart	2026-12-22 04:11:19.903431959 +0000
++++ b/plugins/prism_ui/lib/navigation_dock.dart	2026-12-22 04:11:20.019752557 +0000
+@@ -1,5 +1,5 @@
+ import 'dart:math' as math;
+-import 'dart:ui' show lerpDouble;
++import 'dart:ui' show ImageFilter, lerpDouble;
+ 
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/gestures.dart';
+@@ -7,7 +7,6 @@
+ import 'package:flutter/rendering.dart';
+ import 'package:flutter/scheduler.dart';
+ import 'package:flutter/services.dart';
+-import 'package:prism_ui/hct/hct.dart';
+ import 'package:prism_ui/bar_item_presence.dart';
+ import 'package:prism_ui/card_surface.dart';
+ import 'package:prism_ui/common_button.dart';
+@@ -23,9 +22,9 @@
+ 
+ import 'liquid_glass.dart';
+ 
+-const double _barHeight = 62;
++const double _barHeight = 68;
+ const double _barPadding = 4;
+-const double _edgeMargin = 21;
++const double _edgeMargin = 12;
+ const double _shadowRoom = 8;
+ const double _hitSlop = 8;
+ const double _maxItemExtent = 86;
+@@ -37,10 +36,10 @@
+ // The widest iPhone: five destinations fill its row, and a wider window
+ // centers a bar as wide as that row.
+ const double _widestPhone = 440;
+-const double _iconSize = 28;
++const double _iconSize = 27;
+ const double _labelGap = 1;
+ const double _labelInset = 2;
+-const double _labelSize = 10;
++const double _labelSize = 11;
+ const double _labelLeading = 12;
+ const double _contentLift = 1;
+ const double _minLabelSize = 9;
+@@ -472,21 +471,34 @@
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final colorScheme = context.colorScheme;
+-    if (glass) {
+-      return ValueListenableBuilder(
+-        valueListenable: glow,
+-        builder: (_, glow, child) =>
+-            LiquidGlass(style: style, glow: glow, child: child),
+-        child: child,
+-      );
+-    }
++    // ColorOS floating island: a full capsule of frosted glass, strongly
++    // blurred so the content shows through, with a fine highlight rim.
++    final dark = context.colorScheme.brightness == Brightness.dark;
+     return DecoratedBox(
+       decoration: ShapeDecoration(
+         shape: AppShape.full,
+-        shadows: dockShadows(colorScheme),
++        shadows: dockShadows(context.colorScheme),
++      ),
++      child: ClipRSuperellipse(
++        borderRadius: AppRadius.full,
++        child: BackdropFilter(
++          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
++          child: DecoratedBox(
++            decoration: ShapeDecoration(
++              color: dark ? const Color(0xB82A2E37) : const Color(0xB8FFFFFF),
++              shape: AppShape.full.copyWith(
++                side: BorderSide(
++                  color: dark
++                      ? const Color(0x33FFFFFF)
++                      : const Color(0xCCFFFFFF),
++                  width: 1,
++                ),
++              ),
++            ),
++            child: child,
++          ),
++        ),
+       ),
+-      child: child,
+     );
+   }
+ }
+@@ -1536,9 +1548,7 @@
+       style: LiquidGlassStyle.pill(colorScheme),
+       glow: _touchGlow,
+       child: Surface(
+-        color: glass
+-            ? Colors.transparent
+-            : SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
++        color: Colors.transparent,
+         shape: AppShape.full,
+         // Raw pointers rather than recognizers: a drag has nothing to win the
+         // arena from, and a tap waiting on one lifts the lens late.
+@@ -1731,38 +1741,18 @@
+ 
+   final Rect rect;
+   final double lift;
+-
+-  /// On glass the lens rests as a platter in the secondary hue, sunk in dark
+-  /// mode as iOS's tab bar marks its selection, and clears as it lifts into
+-  /// the [_GlassLens].
+   final bool glass;
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final colorScheme = context.colorScheme;
+-    final lifted = lift.clamp(0.0, 1.0);
+-    final tone = colorScheme.brightness == Brightness.dark ? 4.0 : 90.0;
+-    final secondary = Hct.fromInt(colorScheme.secondary.toARGB32());
+-    final hct = Hct.from(secondary.hue, secondary.chroma, tone);
+-    final platter = Color(hct.toInt()).withValues(alpha: 0.85);
++    // No selection platter: ColorOS marks the selection by filling the
++    // glyph itself, so the lens only keeps its geometry for the motion.
+     return PositionedDirectional(
+       start: rect.left,
+       top: rect.top,
+       width: rect.width,
+       height: rect.height,
+-      child: DecoratedBox(
+-        decoration: ShapeDecoration(
+-          color: glass
+-              ? platter.withValues(alpha: platter.a * (1 - lifted))
+-              : Color.alphaBlend(
+-                  colorScheme.onSurface.withValues(alpha: 0.08 * lifted),
+-                  SurfaceLevel.floatingOf(
+-                    colorScheme,
+-                  ).next.colorOf(colorScheme),
+-                ),
+-          shape: AppShape.full,
+-        ),
+-      ),
++      child: const SizedBox.expand(),
+     );
+   }
+ }
+@@ -1853,7 +1843,9 @@
+   @override
+   Widget build(BuildContext context) {
+     final colorScheme = context.colorScheme;
+-    final color = colorScheme.onSurfaceVariant;
++    final color = widget.selected
++        ? colorScheme.onSurface
++        : colorScheme.onSurfaceVariant;
+     final content = _LensTint(
+       part: widget.part,
+       lens: widget.lens,
+@@ -1862,7 +1854,7 @@
+       lift: widget.lift,
+       parallax: widget.parallax,
+       index: widget.index,
+-      color: LensContent.lit(context, colorScheme.primary),
++      color: colorScheme.onSurface,
+       textDirection: Directionality.of(context),
+       child: Padding(
+         padding: const EdgeInsets.fromLTRB(
+@@ -1878,7 +1870,7 @@
+               widget.destination.glyph,
+               size: _iconSize,
+               color: color,
+-              fill: 1,
++              fill: widget.selected ? 1 : 0,
+             ),
+             const SizedBox(height: _labelGap),
+             SizedBox(
+diff --git a/plugins/prism_ui/lib/press_surface.dart b/plugins/prism_ui/lib/press_surface.dart
+--- a/plugins/prism_ui/lib/press_surface.dart	2026-12-22 04:11:19.905431959 +0000
++++ b/plugins/prism_ui/lib/press_surface.dart	2026-12-22 04:11:20.031431957 +0000
 @@ -360,7 +360,13 @@
          (RemoteFocusAdapter.isEnabledOf(context) ||
              FocusMovedByKey.instance.value);
@@ -198,10 +464,90 @@ diff -ruN /tmp/prism_up/lib/press_surface.dart plugins/prism_ui/lib/press_surfac
          ),
        ),
      );
-diff -ruN /tmp/prism_up/lib/scaffold.dart plugins/prism_ui/lib/scaffold.dart
---- a/plugins/prism_ui/lib/scaffold.dart	2026-12-22 03:21:12.338042265 +0000
-+++ b/plugins/prism_ui/lib/scaffold.dart	2026-12-22 02:55:00.835325325 +0000
-@@ -645,8 +645,8 @@
+diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.dart
+--- a/plugins/prism_ui/lib/scaffold.dart	2026-12-22 04:11:19.906431959 +0000
++++ b/plugins/prism_ui/lib/scaffold.dart	2026-12-22 04:11:20.034201410 +0000
+@@ -555,34 +555,59 @@
+         padding: bodyData.padding.copyWith(top: barHeight),
+       );
+     }
++    final dark = context.colorScheme.brightness == Brightness.dark;
+     return Surface(
+       color: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+-      child: Stack(
+-        children: [
+-          Positioned(
+-            left: 0,
+-            top: 0,
+-            right: 0,
+-            bottom: resize ? mediaQuery.viewInsets.bottom : 0,
+-            child: Align(
+-              alignment: Alignment.topLeft,
+-              child: MediaQuery(data: bodyData, child: body),
+-            ),
+-          ),
+-          if (bar != null)
++      child: DecoratedBox(
++        // ColorOS 17 page backdrop: a pale grey-blue wash of light from the
++        // top, never flat white; deep grey in dark mode.
++        decoration: backgroundColor != null
++            ? const BoxDecoration()
++            : BoxDecoration(
++                gradient: LinearGradient(
++                  begin: Alignment.topCenter,
++                  end: Alignment.bottomCenter,
++                  colors: dark
++                      ? const [
++                          Color(0xFF171B23),
++                          Color(0xFF101216),
++                          Color(0xFF0D0F13),
++                        ]
++                      : const [
++                          Color(0xFFDCE7F7),
++                          Color(0xFFEDF1F8),
++                          Color(0xFFE9EEF6),
++                        ],
++                  stops: const [0, 0.45, 1],
++                ),
++              ),
++        child: Stack(
++          children: [
+             Positioned(
+               left: 0,
+               top: 0,
+               right: 0,
+-              child: ConstrainedBox(
+-                constraints: BoxConstraints(maxHeight: barHeight),
+-                child: MediaQuery(
+-                  data: mediaQuery.removePadding(removeBottom: true),
+-                  child: bar,
+-                ),
++              bottom: resize ? mediaQuery.viewInsets.bottom : 0,
++              child: Align(
++                alignment: Alignment.topLeft,
++                child: MediaQuery(data: bodyData, child: body),
+               ),
+             ),
+-        ],
++            if (bar != null)
++              Positioned(
++                left: 0,
++                top: 0,
++                right: 0,
++                child: ConstrainedBox(
++                  constraints: BoxConstraints(maxHeight: barHeight),
++                  child: MediaQuery(
++                    data: mediaQuery.removePadding(removeBottom: true),
++                    child: bar,
++                  ),
++                ),
++              ),
++          ],
++        ),
+       ),
+     );
+   }
+@@ -645,8 +670,8 @@
          child: DefaultTextStyle(
            style:
                titleTextStyle ??
@@ -212,9 +558,9 @@ diff -ruN /tmp/prism_up/lib/scaffold.dart plugins/prism_ui/lib/scaffold.dart
                    .copyWith(color: colorScheme.onSurface),
            softWrap: false,
            overflow: TextOverflow.ellipsis,
-diff -ruN /tmp/prism_up/lib/shape.dart plugins/prism_ui/lib/shape.dart
---- a/plugins/prism_ui/lib/shape.dart	2026-12-22 03:21:12.339042265 +0000
-+++ b/plugins/prism_ui/lib/shape.dart	2026-12-22 02:55:00.834934578 +0000
+diff --git a/plugins/prism_ui/lib/shape.dart b/plugins/prism_ui/lib/shape.dart
+--- a/plugins/prism_ui/lib/shape.dart	2026-12-22 04:11:19.907431959 +0000
++++ b/plugins/prism_ui/lib/shape.dart	2026-12-22 04:11:20.040431957 +0000
 @@ -5,13 +5,13 @@
    static const double none = 0;
    static const double xs = 4;
@@ -234,9 +580,86 @@ diff -ruN /tmp/prism_up/lib/shape.dart plugins/prism_ui/lib/shape.dart
  
    /// UIAlertController's corner on iOS 27, rounder than a sheet's.
    static const double alert = 34;
-diff -ruN /tmp/prism_up/lib/typography.dart plugins/prism_ui/lib/typography.dart
---- a/plugins/prism_ui/lib/typography.dart	2026-12-22 03:21:12.348042265 +0000
-+++ b/plugins/prism_ui/lib/typography.dart	2026-12-22 02:55:00.834544943 +0000
+diff --git a/plugins/prism_ui/lib/sheet_header.dart b/plugins/prism_ui/lib/sheet_header.dart
+--- a/plugins/prism_ui/lib/sheet_header.dart	2026-12-22 04:11:19.907794891 +0000
++++ b/plugins/prism_ui/lib/sheet_header.dart	2026-12-22 04:11:20.047788743 +0000
+@@ -1,3 +1,5 @@
++import 'dart:ui' show ImageFilter;
++
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/rendering.dart';
+ import 'package:flutter/widgets.dart';
+@@ -117,10 +119,15 @@
+           right: 0,
+           bottom: -overhang,
+           child: IgnorePointer(
+-            child: LayoutBuilder(
+-              builder: (_, constraints) => DecoratedBox(
+-                decoration: BoxDecoration(
+-                  gradient: _scrimOf(constraints.maxHeight),
++            child: ClipRect(
++              child: BackdropFilter(
++                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
++                child: LayoutBuilder(
++                  builder: (_, constraints) => DecoratedBox(
++                    decoration: BoxDecoration(
++                      gradient: _scrimOf(constraints.maxHeight),
++                    ),
++                  ),
+                 ),
+               ),
+             ),
+diff --git a/plugins/prism_ui/lib/surface.dart b/plugins/prism_ui/lib/surface.dart
+--- a/plugins/prism_ui/lib/surface.dart	2026-12-22 04:11:19.910431959 +0000
++++ b/plugins/prism_ui/lib/surface.dart	2026-12-22 04:11:20.060008346 +0000
+@@ -23,13 +23,14 @@
+   };
+ 
+   Color colorOf(ColorScheme colorScheme) {
++    // ColorOS 17: a pale grey-blue page, white cards floating on it, and
++    // in dark mode a deep grey page with slightly lifted cards.
+     final dark = colorScheme.brightness == Brightness.dark;
+     return switch (this) {
+-      page => dark ? colorScheme.surface : colorScheme.surfaceContainer,
+-      card => dark ? colorScheme.surfaceContainer : colorScheme.surfaceBright,
+-      block =>
+-        dark ? colorScheme.surfaceContainerHigh : colorScheme.surfaceContainer,
+-      inset => colorScheme.surfaceContainerHighest,
++      page => dark ? const Color(0xFF101216) : const Color(0xFFEBEFF6),
++      card => dark ? const Color(0xFF1D2027) : const Color(0xFFFFFFFF),
++      block => dark ? const Color(0xFF262A33) : const Color(0xFFF3F6FB),
++      inset => dark ? const Color(0xFF2E333E) : const Color(0xFFE6ECF5),
+     };
+   }
+ }
+diff --git a/plugins/prism_ui/lib/switch.dart b/plugins/prism_ui/lib/switch.dart
+--- a/plugins/prism_ui/lib/switch.dart	2026-12-22 04:11:19.910431959 +0000
++++ b/plugins/prism_ui/lib/switch.dart	2026-12-22 04:11:20.060072352 +0000
+@@ -197,8 +197,10 @@
+     );
+     final trackColor = enabled
+         ? Color.lerp(
+-            colorScheme.surfaceContainerHighest,
+-            colorScheme.primary,
++            colorScheme.brightness == Brightness.dark
++                ? const Color(0xFF3A3F4A)
++                : const Color(0xFFE1E5EC),
++            const Color(0xFF34C759),
+             on,
+           )
+         : Color.lerp(
+@@ -207,7 +209,7 @@
+             on,
+           );
+     final thumbColor = enabled
+-        ? Color.lerp(colorScheme.outline, colorScheme.onPrimary, on)!
++        ? Colors.white
+         : Color.lerp(
+             colorScheme.onSurface.withValues(alpha: 0.38),
+             colorScheme.surface,
+diff --git a/plugins/prism_ui/lib/typography.dart b/plugins/prism_ui/lib/typography.dart
+--- a/plugins/prism_ui/lib/typography.dart	2026-12-22 04:11:19.912431959 +0000
++++ b/plugins/prism_ui/lib/typography.dart	2026-12-22 04:11:20.070150916 +0000
 @@ -5,19 +5,19 @@
  /// two steps it lacks: [display] for a dashboard figure, [pageTitle] for an app
  /// bar.
