@@ -41093,3 +41093,44 @@ zYV9WMuX$M=qDBc}y-*@gx)&5l&6xjX`*rY9l8s4{@rA`ug-{G56)fmw+k2z1f9mWX
 zw8zAlc&mSY3zBDCVr<k>^OB2I#q-SYzS*o>Hl)N=#C~3V7vlR(|MOfqITK54|NmI<
 F{|^a`=i2}P
 
+diff --git a/lib/views/disclaimer.dart b/lib/views/disclaimer.dart
+index 65ab080..7971677 100644
+--- a/lib/views/disclaimer.dart
++++ b/lib/views/disclaimer.dart
+@@ -428,19 +428,24 @@ class _RestateDialogState extends State<_RestateDialog> {
+     return AlertDialog(
+       title: title,
+       actions: [
+-        TextButton(
+-          onPressed: () {
+-            Navigator.of(context).pop(false);
+-          },
+-          child: Text(appLocalizations.cancel),
++        ElasticButton(
++          child: TextButton(
++            onPressed: () {
++              Navigator.of(context).pop(false);
++            },
++            child: Text(appLocalizations.cancel),
++          ),
+         ),
+-        TextButton(
+-          onPressed: canConfirm
+-              ? () {
+-                  Navigator.of(context).pop(true);
+-                }
+-              : null,
+-          child: Text(appLocalizations.confirm),
++        ElasticButton(
++          enabled: canConfirm,
++          child: TextButton(
++            onPressed: canConfirm
++                ? () {
++                    Navigator.of(context).pop(true);
++                  }
++                : null,
++            child: Text(appLocalizations.confirm),
++          ),
+         ),
+       ],
+       child: Column(

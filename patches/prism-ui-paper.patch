@@ -1217,3 +1217,142 @@ index 835330e..47ea807 100644
  
    const AppTextStyle(
      this.size,
+diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
+index 37b49ad..7dfcd5f 100644
+--- a/plugins/prism_ui/lib/navigation_dock.dart
++++ b/plugins/prism_ui/lib/navigation_dock.dart
+@@ -447,13 +447,8 @@ List<BoxShadow> dockShadows(ColorScheme colorScheme) {
+   return [
+     BoxShadow(
+       color: colorScheme.shadow.withValues(alpha: 0.08 * strength),
+-      blurRadius: 24,
+-      offset: const Offset(0, 8),
+-    ),
+-    BoxShadow(
+-      color: colorScheme.shadow.withValues(alpha: 0.04 * strength),
+-      blurRadius: 3,
+-      offset: const Offset(0, 1),
++      blurRadius: 16,
++      offset: const Offset(0, 6),
+     ),
+   ];
+ }
+@@ -485,20 +480,12 @@ class _DockSurface extends StatelessWidget {
+       child: ClipRSuperellipse(
+         borderRadius: AppRadius.full,
+         child: BackdropFilter(
+-          // Strong blur + saturation so the content's colors glow through
+-          // the capsule, ColorOS floating-island style.
+-          filter: ImageFilter.compose(
+-            outer: const ColorFilter.matrix(<double>[
+-              1.18, -0.08, -0.03, 0, 0, //
+-              -0.05, 1.14, -0.03, 0, 0, //
+-              -0.05, -0.08, 1.22, 0, 0, //
+-              0, 0, 0, 1, 0,
+-            ]),
+-            inner: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+-          ),
++          // Single blur pass only. The saturation compose added a second
++          // full-capsule filter pass every frame content moved beneath.
++          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+           child: DecoratedBox(
+             decoration: ShapeDecoration(
+-              color: dark ? const Color(0x6623262E) : const Color(0x59FFFFFF),
++              color: dark ? const Color(0x4D23262E) : const Color(0x40FFFFFF),
+               shape: AppShape.full.copyWith(
+                 side: BorderSide(
+                   color: dark
+@@ -1031,6 +1018,9 @@ class ElasticButton extends StatelessWidget {
+     const unlit = ButtonStyle(pressLook: PressLook.none);
+     return ElasticPress(
+       enabled: enabled,
++      // Same visible squeeze as PressSurface buttons; without it a press
++      // only swells by growthOf, which on a wide button is near invisible.
++      squeeze: 0.06,
+       child: ButtonTheme.merge(
+         data: const ButtonThemeData(
+           icon: unlit,
+@@ -1867,7 +1857,7 @@ class _Lens extends StatelessWidget {
+       child: IgnorePointer(
+         child: DecoratedBox(
+           decoration: ShapeDecoration(
+-            color: dark ? const Color(0x3DFFFFFF) : const Color(0x59FFFFFF),
++            color: dark ? const Color(0x3DFFFFFF) : const Color(0x40FFFFFF),
+             shape: AppShape.full.copyWith(
+               side: BorderSide(
+                 color: dark ? const Color(0x40FFFFFF) : const Color(0xB3FFFFFF),
+diff --git a/plugins/prism_ui/lib/sheet_header.dart b/plugins/prism_ui/lib/sheet_header.dart
+index eccdd59..f375659 100644
+--- a/plugins/prism_ui/lib/sheet_header.dart
++++ b/plugins/prism_ui/lib/sheet_header.dart
+@@ -1,4 +1,4 @@
+-import 'dart:math' as math;
++
+ import 'dart:ui' show ImageFilter;
+ 
+ import 'package:flutter/foundation.dart';
+@@ -88,9 +88,6 @@ class FloatingHeader extends StatelessWidget {
+   final double overhang;
+   final Widget child;
+ 
+-  static double _sigmaAt(double t) =>
+-      1.2 + 16.8 * math.pow(1 - t, 1.6).toDouble();
+-
+   Gradient _scrimOf(double height) {
+     final start = (height - overhang) * fadeStart / height;
+     final stops = <double>[0];
+@@ -114,10 +111,10 @@ class FloatingHeader extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    // Progressive blur: many thin bands whose sigma eases down in steps too
+-    // small to see, under a gradient scrim. Four coarse bands left a visible
+-    // horizontal seam wherever the sigma jumped.
+-    const bandCount = 28;
++    // One backdrop blur under a gradient scrim. The scrim's alpha ramp is
++    // what reads as progressive blur; stacking many thin BackdropFilter
++    // bands (28 in build-11) each forced its own backdrop saveLayer over
++    // scrolling content and made entry and scrolling visibly jank.
+     return Stack(
+       clipBehavior: Clip.none,
+       children: [
+@@ -129,31 +126,16 @@ class FloatingHeader extends StatelessWidget {
+           child: IgnorePointer(
+             child: LayoutBuilder(
+               builder: (_, constraints) {
+-                final height = constraints.maxHeight;
+-                return Stack(
+-                  children: [
+-                    for (var i = 0; i < bandCount; i++)
+-                      Positioned(
+-                        top: height * i / bandCount,
+-                        left: 0,
+-                        right: 0,
+-                        height: height / bandCount + 0.5,
+-                        child: ClipRect(
+-                          child: BackdropFilter(
+-                            filter: ImageFilter.blur(
+-                              sigmaX: _sigmaAt((i + 0.5) / bandCount),
+-                              sigmaY: _sigmaAt((i + 0.5) / bandCount),
+-                            ),
+-                            child: const SizedBox.expand(),
+-                          ),
+-                        ),
+-                      ),
+-                    Positioned.fill(
+-                      child: DecoratedBox(
+-                        decoration: BoxDecoration(gradient: _scrimOf(height)),
++                return ClipRect(
++                  child: BackdropFilter(
++                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
++                    child: DecoratedBox(
++                      decoration: BoxDecoration(
++                        gradient: _scrimOf(constraints.maxHeight),
+                       ),
++                      child: const SizedBox.expand(),
+                     ),
+-                  ],
++                  ),
+                 );
+               },
+             ),
