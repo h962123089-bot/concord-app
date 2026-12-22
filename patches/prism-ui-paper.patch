@@ -1369,3 +1369,505 @@ index 78db646..7fd130f 100644
              on,
            )
          : Color.lerp(
+diff --git a/plugins/prism_ui/lib/color.dart b/plugins/prism_ui/lib/color.dart
+index c03ef28..fd4f79e 100644
+--- a/plugins/prism_ui/lib/color.dart
++++ b/plugins/prism_ui/lib/color.dart
+@@ -58,15 +58,112 @@ ColorScheme seededColorScheme({
+     ColorStyle.vivid || ColorStyle.tinted => _accent(seedColor, source, dark),
+     ColorStyle.soft || ColorStyle.monochrome => null,
+   };
+-  final primaryColor = accent?.primary ?? role(MaterialDynamicColors.primary);
+-  final onPrimary = accent?.onPrimary ?? role(MaterialDynamicColors.onPrimary);
++
++  // Bowel reference skins (index.html CSS variables): the four seed colors
++  // map to exact --bg/--surface/--surface-muted/--text/--accent values.
++  final skin = switch (seedColor.toARGB32()) {
++    0xFF18181B =>
++      dark
++          ? (
++              bg: 0xFF0F1012,
++              card: 0xFF17191C,
++              muted: 0xFF1E2126,
++              text: 0xFFF4F4F5,
++              sub: 0xFFA1A1AA,
++              accent: 0xFFF4F4F5,
++              onAccent: 0xFF0F1012,
++            )
++          : (
++              bg: 0xFFF4F3EF,
++              card: 0xFFFFFFFF,
++              muted: 0xFFF8F7F4,
++              text: 0xFF18181B,
++              sub: 0xFF71717A,
++              accent: 0xFF18181B,
++              onAccent: 0xFFFFFFFF,
++            ),
++    0xFF2563EB =>
++      dark
++          ? (
++              bg: 0xFF0D1117,
++              card: 0xFF141B24,
++              muted: 0xFF1B2430,
++              text: 0xFFF4F4F5,
++              sub: 0xFFA1A1AA,
++              accent: 0xFF3B82F6,
++              onAccent: 0xFFFFFFFF,
++            )
++          : (
++              bg: 0xFFF4F3EF,
++              card: 0xFFFFFFFF,
++              muted: 0xFFF8F7F4,
++              text: 0xFF18181B,
++              sub: 0xFF71717A,
++              accent: 0xFF2563EB,
++              onAccent: 0xFFFFFFFF,
++            ),
++    0xFF15803D =>
++      dark
++          ? (
++              bg: 0xFF0D1210,
++              card: 0xFF141C18,
++              muted: 0xFF1B2621,
++              text: 0xFFF4F4F5,
++              sub: 0xFFA1A1AA,
++              accent: 0xFF22C55E,
++              onAccent: 0xFF052E16,
++            )
++          : (
++              bg: 0xFFF4F3EF,
++              card: 0xFFFFFFFF,
++              muted: 0xFFF8F7F4,
++              text: 0xFF18181B,
++              sub: 0xFF71717A,
++              accent: 0xFF15803D,
++              onAccent: 0xFFFFFFFF,
++            ),
++    0xFF0F766E =>
++      dark
++          ? (
++              bg: 0xFF0B1214,
++              card: 0xFF121C20,
++              muted: 0xFF18252B,
++              text: 0xFFF4F4F5,
++              sub: 0xFFA1A1AA,
++              accent: 0xFF14B8A6,
++              onAccent: 0xFF042F2E,
++            )
++          : (
++              bg: 0xFFF4F3EF,
++              card: 0xFFFFFFFF,
++              muted: 0xFFF8F7F4,
++              text: 0xFF18181B,
++              sub: 0xFF71717A,
++              accent: 0xFF0F766E,
++              onAccent: 0xFFFFFFFF,
++            ),
++    _ => null,
++  };
++  final primaryColor = skin != null
++      ? Color(skin.accent)
++      : accent?.primary ?? role(MaterialDynamicColors.primary);
++  final onPrimary = skin != null
++      ? Color(skin.onAccent)
++      : accent?.onPrimary ?? role(MaterialDynamicColors.onPrimary);
+   return ColorScheme(
+     brightness: brightness,
+     primary: primaryColor,
+     onPrimary: onPrimary,
+     glyphFills: _glyphFills(source, scheme, primaryColor, onPrimary),
+-    primaryContainer: Color(container.get(dark ? 30 : 90)),
+-    onPrimaryContainer: Color(container.get(dark ? 90 : 30)),
++    primaryContainer: skin != null
++        ? Color.alphaBlend(
++            Color(skin.accent).withValues(alpha: dark ? 0.18 : 0.10),
++            Color(skin.card),
++          )
++        : Color(container.get(dark ? 30 : 90)),
++    onPrimaryContainer: skin != null
++        ? Color(skin.accent)
++        : Color(container.get(dark ? 90 : 30)),
+     primaryFixed: role(MaterialDynamicColors.primaryFixed),
+     secondary: role(MaterialDynamicColors.secondary),
+     secondaryContainer: role(MaterialDynamicColors.secondaryContainer),
+@@ -79,45 +176,54 @@ ColorScheme seededColorScheme({
+     errorContainer: role(MaterialDynamicColors.errorContainer),
+     onErrorContainer: role(MaterialDynamicColors.onErrorContainer),
+     outline: role(MaterialDynamicColors.outline),
+-    onSurface: dark
+-        ? Color(
+-            MaterialDynamicColors.onSurface
+-                .palette(scheme)
+-                .get(_darkOnSurfaceTone),
+-          )
++    onSurface: skin != null
++        ? Color(skin.text)
+         : role(MaterialDynamicColors.onSurface),
+-    onSurfaceVariant: role(MaterialDynamicColors.onSurfaceVariant),
++    onSurfaceVariant: skin != null
++        ? Color(skin.sub)
++        : role(MaterialDynamicColors.onSurfaceVariant),
+     inverseSurface: role(MaterialDynamicColors.inverseSurface),
+     onInverseSurface: role(MaterialDynamicColors.inverseOnSurface),
+     inversePrimary: role(MaterialDynamicColors.inversePrimary),
+     shadow: role(MaterialDynamicColors.shadow),
+     scrim: role(MaterialDynamicColors.scrim),
+-    surface: neutral(MaterialDynamicColors.surface, paperChroma),
++    surface: skin != null
++        ? Color(skin.card)
++        : neutral(MaterialDynamicColors.surface, paperChroma),
+     surfaceBright: neutral(MaterialDynamicColors.surfaceBright, paperChroma),
+-    surfaceContainerLowest: neutral(
+-      MaterialDynamicColors.surfaceContainerLowest,
+-      _surfaceChroma,
+-    ),
+-    surfaceContainerLow: neutral(
+-      MaterialDynamicColors.surfaceContainerLow,
+-      _surfaceChroma,
+-    ),
+-    surfaceContainer: neutral(
+-      MaterialDynamicColors.surfaceContainer,
+-      _surfaceChroma,
+-      _darkCardTone,
+-    ),
+-    surfaceContainerHigh: neutral(
+-      MaterialDynamicColors.surfaceContainerHigh,
+-      _surfaceChroma,
+-      _darkBlockTone,
+-    ),
+-    surfaceContainerHighest: neutral(
+-      MaterialDynamicColors.surfaceContainerHighest,
+-      _surfaceChroma,
+-      _darkInsetTone,
+-    ),
+-    outlineVariant: neutral(MaterialDynamicColors.outlineVariant, 4),
++    surfaceContainerLowest: skin != null
++        ? Color(skin.bg)
++        : neutral(MaterialDynamicColors.surfaceContainerLowest, _surfaceChroma),
++    surfaceContainerLow: skin != null
++        ? Color(skin.muted)
++        : neutral(MaterialDynamicColors.surfaceContainerLow, _surfaceChroma),
++    surfaceContainer: skin != null
++        ? Color(skin.card)
++        : neutral(
++            MaterialDynamicColors.surfaceContainer,
++            _surfaceChroma,
++            _darkCardTone,
++          ),
++    surfaceContainerHigh: skin != null
++        ? Color(skin.muted)
++        : neutral(
++            MaterialDynamicColors.surfaceContainerHigh,
++            _surfaceChroma,
++            _darkBlockTone,
++          ),
++    surfaceContainerHighest: skin != null
++        ? Color.alphaBlend(
++            Color(skin.text).withValues(alpha: 0.10),
++            Color(skin.muted),
++          )
++        : neutral(
++            MaterialDynamicColors.surfaceContainerHighest,
++            _surfaceChroma,
++            _darkInsetTone,
++          ),
++    outlineVariant: skin != null
++        ? Color(skin.text).withValues(alpha: dark ? 0.08 : 0.085)
++        : neutral(MaterialDynamicColors.outlineVariant, 4),
+     statusFills: accent == null
+         ? StatusFills(
+             success: Color(_successPalette.get(dark ? 80 : 40)),
+@@ -187,20 +293,12 @@ GlyphFills _glyphFills(
+     );
+   }
+ 
+-  // Fixed blue-family plates, after ColorOS settings: rotating the seed hue
+-  // turned a blue seed teal one way and purple the other, so the rows never
+-  // read as one palette. Only lightness follows the brightness.
+-  final tone = scheme.isDark ? 62.0 : 45.0;
+-  GlyphFill plate(double hue, double chroma, double toneOffset) =>
+-      (Color(Hct.from(hue, chroma, tone + toneOffset).toInt()), Colors.white);
+-  return GlyphFills(
+-    (tone) => switch (tone) {
+-      GlyphTone.connection => plate(258, 72, 0),
+-      GlyphTone.data => plate(242, 64, 6),
+-      GlyphTone.settings => plate(228, 66, 2),
+-      GlyphTone.system => plate(250, 22, -2),
+-    },
++  // Bowel reference icon chips: accent-soft plate, accent ink, one family.
++  final plate = Color.alphaBlend(
++    primary.withValues(alpha: scheme.isDark ? 0.18 : 0.10),
++    scheme.isDark ? const Color(0xFF17191C) : Colors.white,
+   );
++  return GlyphFills((tone) => (plate, primary));
+ }
+ 
+ const _surfaceChroma = 3.0;
+@@ -217,8 +315,6 @@ const _primaryContainerChroma = 48.0;
+ // a vivid slab; error and warning containers sit near 13 to 16 there.
+ const _statusContainerChroma = 16.0;
+ 
+-const _darkOnSurfaceTone = 97;
+-
+ const _darkCardTone = 15.0;
+ 
+ const _darkBlockTone = 21.0;
+diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.dart
+index 6d001a1..4c4ae4d 100644
+--- a/plugins/prism_ui/lib/metrics.dart
++++ b/plugins/prism_ui/lib/metrics.dart
+@@ -17,7 +17,7 @@ EdgeInsets baseInfoEdgeInsetsOf(BuildContext context) =>
+ 
+ /// Spaces a page's self-drawn sections, each an `InfoHeader` over its
+ /// content; a grouped list spaces its sections by [listSectionGap] instead.
+-const infoSectionSpacing = 16.0;
++const infoSectionSpacing = 12.0;
+ 
+ /// Where a self-drawn section's content starts below its `InfoHeader`.
+ const infoSectionContentGap = 8.0;
+@@ -71,7 +71,7 @@ class ListInsets {
+   int get hashCode => Object.hash(margin, leading);
+ }
+ 
+-const listSectionGap = 22.0;
++const listSectionGap = 16.0;
+ 
+ EdgeInsets listHeaderPaddingOf(BuildContext context) {
+   final leading = ListInsets.of(context).leading;
+@@ -110,7 +110,7 @@ const listLeadingSlotWidth = 24.0;
+ /// hangs a leading glyph this far out of its inset so its ink starts on it,
+ /// and sets the title one gap past the ink's right edge.
+ const listLeadingGlyphInkInset = 2.25;
+-const pageToolbarHeight = 72.0;
++const pageToolbarHeight = 60.0;
+ const sheetToolbarHeight = 48.0;
+ const sheetAppBarHeight = 68.0;
+ 
+diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
+index 7dfcd5f..d5f7189 100644
+--- a/plugins/prism_ui/lib/navigation_dock.dart
++++ b/plugins/prism_ui/lib/navigation_dock.dart
+@@ -22,20 +22,17 @@ import 'package:flutter/widgets.dart';
+ 
+ import 'liquid_glass.dart';
+ 
+-const double _barHeight = 68;
++const double _barHeight = 60;
+ const double _barPadding = 4;
+-const double _edgeMargin = 12;
+-const double _shadowRoom = 8;
++const double _edgeMargin = 0;
++const double _shadowRoom = 0;
+ const double _hitSlop = 8;
+-const double _maxItemExtent = 86;
+ const double _minCell = 54;
+ const double _titleRoom = 12;
+ const double _crowdedOverlap = 20;
+ const double _minFourLens = 94;
+-const _fullWidthCount = 5;
+ // The widest iPhone: five destinations fill its row, and a wider window
+ // centers a bar as wide as that row.
+-const double _widestPhone = 440;
+ const double _iconSize = 27;
+ const double _labelGap = 1;
+ const double _labelInset = 2;
+@@ -469,31 +466,20 @@ class _DockSurface extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    // ColorOS floating island: a full capsule of frosted glass, strongly
+-    // blurred so the content shows through, with a fine highlight rim.
+-    final dark = context.colorScheme.brightness == Brightness.dark;
++    // Bowel reference mobile tab bar: full-width bar pinned to the bottom,
++    // surface at 88% over a single blur pass, hairline top border. The
++    // transparent slider inside is retained.
++    final scheme = context.colorScheme;
+     return DecoratedBox(
+-      decoration: ShapeDecoration(
+-        shape: AppShape.full,
+-        shadows: dockShadows(context.colorScheme),
++      decoration: BoxDecoration(
++        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+       ),
+-      child: ClipRSuperellipse(
+-        borderRadius: AppRadius.full,
++      child: ClipRect(
+         child: BackdropFilter(
+-          // Single blur pass only. The saturation compose added a second
+-          // full-capsule filter pass every frame content moved beneath.
+-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
++          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+           child: DecoratedBox(
+-            decoration: ShapeDecoration(
+-              color: dark ? const Color(0x4D23262E) : const Color(0x40FFFFFF),
+-              shape: AppShape.full.copyWith(
+-                side: BorderSide(
+-                  color: dark
+-                      ? const Color(0x33FFFFFF)
+-                      : const Color(0xCCFFFFFF),
+-                  width: 1,
+-                ),
+-              ),
++            decoration: BoxDecoration(
++              color: scheme.surfaceContainer.withValues(alpha: 0.88),
+             ),
+             child: child,
+           ),
+@@ -588,12 +574,7 @@ class NavigationDock extends StatelessWidget {
+               Flexible(
+                 child: _HitSlop(
+                   child: ConstrainedBox(
+-                    constraints: BoxConstraints(
+-                      maxWidth: destinations.length >= _fullWidthCount
+-                          ? _widestPhone - _edgeMargin * 2
+-                          : destinations.length * _maxItemExtent +
+-                                _barPadding * 4,
+-                    ),
++                    constraints: const BoxConstraints(maxWidth: double.infinity),
+                     child: FloatingNavigationBar(
+                       destinations: destinations,
+                       selectedIndex: selectedIndex,
+diff --git a/plugins/prism_ui/lib/press_surface.dart b/plugins/prism_ui/lib/press_surface.dart
+index 83ff1fe..81bc94b 100644
+--- a/plugins/prism_ui/lib/press_surface.dart
++++ b/plugins/prism_ui/lib/press_surface.dart
+@@ -362,12 +362,8 @@ class _PressSurfaceState extends State<PressSurface>
+             FocusMovedByKey.instance.value);
+     if (!ringed) {
+       if (widget.side != BorderSide.none) return widget.side;
+-      // ColorOS Contour Glow: soft bright rim on every card/control.
+-      final dark = colorScheme.brightness == Brightness.dark;
+-      return BorderSide(
+-        color: const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.16 : 0.55),
+-        width: 1,
+-      );
++      // Bowel reference: 1px --border hairline on every card/control.
++      return BorderSide(color: colorScheme.outlineVariant, width: 1);
+     }
+     return focusRingSide(
+       colorScheme,
+diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.dart
+index abf7516..22dd30e 100644
+--- a/plugins/prism_ui/lib/scaffold.dart
++++ b/plugins/prism_ui/lib/scaffold.dart
+@@ -555,32 +555,13 @@ class _ScaffoldFrame extends StatelessWidget {
+         padding: bodyData.padding.copyWith(top: barHeight),
+       );
+     }
+-    final dark = context.colorScheme.brightness == Brightness.dark;
+     return Surface(
+       color: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+       child: DecoratedBox(
+-        // ColorOS 17 page backdrop: a pale grey-blue wash of light from the
+-        // top, never flat white; deep grey in dark mode.
++        // Bowel reference: flat --bg page, no gradient wash.
+         decoration: backgroundColor != null
+             ? const BoxDecoration()
+-            : BoxDecoration(
+-                gradient: LinearGradient(
+-                  begin: Alignment.topCenter,
+-                  end: Alignment.bottomCenter,
+-                  colors: dark
+-                      ? const [
+-                          Color(0xFF171B23),
+-                          Color(0xFF101216),
+-                          Color(0xFF0D0F13),
+-                        ]
+-                      : const [
+-                          Color(0xFFDCE7F7),
+-                          Color(0xFFEDF1F8),
+-                          Color(0xFFE9EEF6),
+-                        ],
+-                  stops: const [0, 0.45, 1],
+-                ),
+-              ),
++            : BoxDecoration(color: context.colorScheme.surfaceContainerLowest),
+         child: Stack(
+           children: [
+             Positioned(
+diff --git a/plugins/prism_ui/lib/shape.dart b/plugins/prism_ui/lib/shape.dart
+index 5122efd..d337b50 100644
+--- a/plugins/prism_ui/lib/shape.dart
++++ b/plugins/prism_ui/lib/shape.dart
+@@ -5,16 +5,16 @@ abstract final class AppCorner {
+   static const double none = 0;
+   static const double xs = 4;
+   static const double sm = 8;
+-  static const double md = 20;
+-  static const double lg = 26;
+-  static const double xl = 32;
+-  static const double xxl = 38;
++  static const double md = 14;
++  static const double lg = 18;
++  static const double xl = 18;
++  static const double xxl = 22;
+ 
+   /// An inset grouped list's section, as iOS 27 rounds it.
+-  static const double listGroup = 32;
++  static const double listGroup = 18;
+ 
+   /// UIAlertController's corner on iOS 27, rounder than a sheet's.
+-  static const double alert = 34;
++  static const double alert = 18;
+   static const double full = 1000;
+ 
+   static double fit(double shortestSide) {
+diff --git a/plugins/prism_ui/lib/surface.dart b/plugins/prism_ui/lib/surface.dart
+index f05db13..a59cbb8 100644
+--- a/plugins/prism_ui/lib/surface.dart
++++ b/plugins/prism_ui/lib/surface.dart
+@@ -23,14 +23,14 @@ enum SurfaceLevel {
+   };
+ 
+   Color colorOf(ColorScheme colorScheme) {
+-    // ColorOS 17: a pale grey-blue page, white cards floating on it, and
+-    // in dark mode a deep grey page with slightly lifted cards.
+-    final dark = colorScheme.brightness == Brightness.dark;
++    // Bowel card board: page / card / muted block / inset map straight to
++    // the reference --bg / --surface / --surface-muted variables, carried
++    // by the scheme roles seededColorScheme fills per skin.
+     return switch (this) {
+-      page => dark ? const Color(0xFF101216) : const Color(0xFFEBEFF6),
+-      card => dark ? const Color(0xFF1D2027) : const Color(0xFFFFFFFF),
+-      block => dark ? const Color(0xFF262A33) : const Color(0xFFF3F6FB),
+-      inset => dark ? const Color(0xFF2E333E) : const Color(0xFFE6ECF5),
++      page => colorScheme.surfaceContainerLowest,
++      card => colorScheme.surfaceContainer,
++      block => colorScheme.surfaceContainerLow,
++      inset => colorScheme.surfaceContainerHigh,
+     };
+   }
+ }
+diff --git a/plugins/prism_ui/lib/typography.dart b/plugins/prism_ui/lib/typography.dart
+index 47ea807..3b9cfb7 100644
+--- a/plugins/prism_ui/lib/typography.dart
++++ b/plugins/prism_ui/lib/typography.dart
+@@ -5,17 +5,17 @@ import 'package:prism_ui/theme_data.dart';
+ /// two steps it lacks: [display] for a dashboard figure, [pageTitle] for an app
+ /// bar.
+ enum AppTextStyle {
+-  display(48, 52, emphasizedWeight: FontWeight.w800),
+-  largeTitle(40, 46, emphasizedWeight: FontWeight.w800),
+-  title1(32, 38, emphasizedWeight: FontWeight.w800),
+-  pageTitle(29, 35, weight: FontWeight.w700, emphasizedWeight: FontWeight.w800),
+-  title2(25, 31, emphasizedWeight: FontWeight.w800),
+-  title3(21, 27, weight: FontWeight.w600, emphasizedWeight: FontWeight.w700),
+-  headline(18, 23, weight: FontWeight.w600),
+-  body(17, 22),
+-  callout(16, 21),
+-  subheadline(15, 20),
+-  footnote(12.5, 17),
++  display(36, 42, emphasizedWeight: FontWeight.w800),
++  largeTitle(30, 36, emphasizedWeight: FontWeight.w800),
++  title1(26, 32, emphasizedWeight: FontWeight.w800),
++  pageTitle(22, 28, weight: FontWeight.w700, emphasizedWeight: FontWeight.w800),
++  title2(21, 27, emphasizedWeight: FontWeight.w800),
++  title3(18, 24, weight: FontWeight.w600, emphasizedWeight: FontWeight.w700),
++  headline(16, 21, weight: FontWeight.w600),
++  body(15, 20),
++  callout(14, 19),
++  subheadline(14, 19),
++  footnote(12, 16),
+   caption1(11.5, 15),
+   caption2(10.5, 13);
+ 

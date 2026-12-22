@@ -41134,3 +41134,145 @@ index 65ab080..7971677 100644
          ),
        ],
        child: Column(
+diff --git a/arb/intl_zh.arb b/arb/intl_zh.arb
+index 4631389..4c9c858 100644
+--- a/arb/intl_zh.arb
++++ b/arb/intl_zh.arb
+@@ -3,7 +3,7 @@
+   "rules": "规则",
+   "global": "全局",
+   "direct": "直连",
+-  "dashboard": "首页",
++  "dashboard": "总览",
+   "proxies": "节点",
+   "profile": "配置",
+   "profiles": "订阅",
+diff --git a/lib/common/constant.dart b/lib/common/constant.dart
+index 9652df1..ade15dd 100644
+--- a/lib/common/constant.dart
++++ b/lib/common/constant.dart
+@@ -189,7 +189,7 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
+ const toolsStoreKey = PageStorageKey<String>('tools');
+ const profilesStoreKey = PageStorageKey<String>('profiles');
+ 
+-const defaultPrimaryColor = 0xFF0B57D0;
++const defaultPrimaryColor = 0xFF18181B; // Stone (Bowel reference default)
+ 
+ const maxLogsLength = 1024;
+ const maxRequestsLength = 2000;
+@@ -202,15 +202,12 @@ const trafficSampleLength = 30;
+ // The app's own red, then iOS 27's system colors but the deeper blue of
+ // earlier iOS, in the order of the macOS accent colors, without the system red
+ // that looks the same as the app's.
++// Bowel reference skins: Stone / Slate / Forest / Ocean.
+ const defaultPrimaryColors = [
+   defaultPrimaryColor,
+-  0xFF007AFF,
+-  0xFFCB30E0,
+-  0xFFFF2D55,
+-  0xFFFF8D28,
+-  0xFFFFCC00,
+-  0xFF34C759,
+-  0xFF8E8E93,
++  0xFF2563EB,
++  0xFF15803D,
++  0xFF0F766E,
+ ];
+ 
+ const scriptTemplate = '''
+diff --git a/lib/common/layout.dart b/lib/common/layout.dart
+index 53f3234..b9018a0 100644
+--- a/lib/common/layout.dart
++++ b/lib/common/layout.dart
+@@ -72,7 +72,7 @@ int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {
+ 
+ double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
+     switch (viewMode) {
+-      ViewMode.mobile => 10.0,
++      ViewMode.mobile => 12.0,
+       ViewMode.laptop => 12.0,
+       ViewMode.desktop => 14.0,
+     }.mAp(context);
+diff --git a/lib/database/migration.dart b/lib/database/migration.dart
+index a9d7edf..d761d99 100644
+--- a/lib/database/migration.dart
++++ b/lib/database/migration.dart
+@@ -59,7 +59,7 @@ class Migration {
+ 
+   /// One-off setting changes for upgrades, apart from [currentVersion], which
+   /// backups carry and an older app refuses when it is newer than its own.
+-  static const upgradeVersion = 9;
++  static const upgradeVersion = 10;
+ 
+   static const Map<int, Config Function(Config config)> _upgrades = {
+     1: _resetThemeColors,
+@@ -71,6 +71,7 @@ class Migration {
+     7: _adoptBloomStatusCard,
+     8: _followIconColor,
+     9: _dropSystemRed,
++    10: _adoptBowelSkins,
+   };
+ 
+   Future<Config> run() async {
+@@ -166,6 +167,9 @@ class Migration {
+   }
+ }
+ 
++// Bowel card-board redesign: Stone default, four reference skins.
++Config _adoptBowelSkins(Config config) => _resetThemeColors(config);
++
+ Config _resetThemeColors(Config config) => config.copyWith(
+   themeProps: config.themeProps.copyWith(
+     primaryColor: defaultPrimaryColor,
+diff --git a/lib/l10n/l10n_zh.dart b/lib/l10n/l10n_zh.dart
+index 7c09bc1..ea372ab 100644
+--- a/lib/l10n/l10n_zh.dart
++++ b/lib/l10n/l10n_zh.dart
+@@ -21,7 +21,7 @@ class AppLocalizationsZh extends AppLocalizations {
+   String get direct => '直连';
+ 
+   @override
+-  String get dashboard => '首页';
++  String get dashboard => '总览';
+ 
+   @override
+   String get proxies => '节点';
+diff --git a/lib/views/theme_preview.dart b/lib/views/theme_preview.dart
+index ca3a7ff..5e1ea98 100644
+--- a/lib/views/theme_preview.dart
++++ b/lib/views/theme_preview.dart
+@@ -445,8 +445,8 @@ class _MiniScreenPainter extends CustomPainter {
+           begin: Alignment.topCenter,
+           end: Alignment.bottomCenter,
+           colors: dark
+-              ? const [Color(0xFF171B23), Color(0xFF101216), Color(0xFF0D0F13)]
+-              : const [Color(0xFFDCE7F7), Color(0xFFEDF1F8), Color(0xFFE9EEF6)],
++              ? const [Color(0xFF0F1012), Color(0xFF0F1012), Color(0xFF0F1012)]
++              : const [Color(0xFFF4F3EF), Color(0xFFF4F3EF), Color(0xFFF4F3EF)],
+           stops: const [0, 0.45, 1],
+         ).createShader(Offset.zero & size),
+     );
+@@ -592,7 +592,7 @@ class _PageSketch {
+     this.blur,
+   }) : width = content.width / unit,
+        card = colorScheme.brightness == Brightness.dark
+-           ? const Color(0xFF1D2027)
++           ? const Color(0xFF17191C)
+            : Colors.white,
+        inset = SurfaceLevel.inset.colorOf(colorScheme),
+        text = colorScheme.onSurface.withValues(alpha: 0.72),
+@@ -830,10 +830,10 @@ class _PageSketch {
+           row + rowHeight / 2,
+           0.72,
+           const [
+-            Color(0xFF0B57D0),
+-            Color(0xFF4F7DF9),
+-            Color(0xFF0E7CC4),
+-            Color(0xFF5B6B82),
++            Color(0xFF18181B),
++            Color(0xFF3F3F46),
++            Color(0xFF52525B),
++            Color(0xFF71717A),
+           ][(i + rows) % 4],
+         );
+         _dot(1.3, row + rowHeight / 2, 0.28, Colors.white);
