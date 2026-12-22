@@ -1,43 +1,100 @@
---- a/plugins/prism_ui/lib/shape.dart
-+++ b/plugins/prism_ui/lib/shape.dart
-@@ -5,13 +5,13 @@
-   static const double none = 0;
-   static const double xs = 4;
-   static const double sm = 8;
--  static const double md = 16;
--  static const double lg = 20;
--  static const double xl = 24;
--  static const double xxl = 28;
-+  static const double md = 18;
-+  static const double lg = 24;
-+  static const double xl = 28;
-+  static const double xxl = 32;
- 
-   /// An inset grouped list's section, as iOS 27 rounds it.
--  static const double listGroup = 26;
-+  static const double listGroup = 28;
- 
-   /// UIAlertController's corner on iOS 27, rounder than a sheet's.
-   static const double alert = 34;
 --- a/plugins/prism_ui/lib/card.dart
 +++ b/plugins/prism_ui/lib/card.dart
-@@ -182,7 +182,7 @@
+@@ -182,7 +182,7 @@ class Card extends StatelessWidget {
          (_, true) => colorScheme.primary,
          _ => fill ?? level.colorOf(colorScheme),
        },
 -      shape: shape ?? AppShape.all(radius ?? AppCorner.md),
-+      shape: shape ?? AppShape.all(radius ?? AppCorner.lg),
++      shape: shape ?? AppShape.all(radius ?? AppCorner.xl),
        inkColor: _filled ? content.text : null,
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
+--- a/plugins/prism_ui/lib/list.dart
++++ b/plugins/prism_ui/lib/list.dart
+@@ -71,7 +71,7 @@ class ListHeader extends StatelessWidget {
+       overflow: TextOverflow.ellipsis,
+       style: header
+           .of(context, emphasized: true)
+-          .copyWith(color: context.colorScheme.onSurfaceVariant),
++          .copyWith(color: context.colorScheme.onSurface),
+     );
+     return HeaderWithActions(
+       padding: EdgeInsets.fromLTRB(
+--- a/plugins/prism_ui/lib/list_text.dart
++++ b/plugins/prism_ui/lib/list_text.dart
+@@ -3,9 +3,9 @@ import 'package:prism_ui/typography.dart';
+ 
+ enum ListTextScale {
+   regular(
+-    title: AppTextStyle.body,
+-    subtitle: AppTextStyle.subheadline,
+-    header: AppTextStyle.headline,
++    title: AppTextStyle.headline,
++    subtitle: AppTextStyle.footnote,
++    header: AppTextStyle.title3,
+   ),
+   compact(
+     title: AppTextStyle.subheadline,
+--- a/plugins/prism_ui/lib/metrics.dart
++++ b/plugins/prism_ui/lib/metrics.dart
+@@ -40,9 +40,9 @@ const footnoteGlyphSize = 14.0;
+ class ListInsets {
+   const ListInsets._({required this.margin, required this.leading});
+ 
+-  static const compact = ListInsets._(margin: 16, leading: 16);
+-  static const regular = ListInsets._(margin: 20, leading: 16);
+-  static const wide = ListInsets._(margin: 20, leading: 20);
++  static const compact = ListInsets._(margin: 18, leading: 18);
++  static const regular = ListInsets._(margin: 22, leading: 18);
++  static const wide = ListInsets._(margin: 24, leading: 22);
+ 
+   final double margin;
+ 
+@@ -71,7 +71,7 @@ class ListInsets {
+   int get hashCode => Object.hash(margin, leading);
+ }
+ 
+-const listSectionGap = 35.0;
++const listSectionGap = 30.0;
+ 
+ EdgeInsets listHeaderPaddingOf(BuildContext context) {
+   final leading = ListInsets.of(context).leading;
+@@ -80,9 +80,9 @@ EdgeInsets listHeaderPaddingOf(BuildContext context) {
+ }
+ 
+ /// iOS's least tap target, under any text size.
+-const listRowMinHeight = 44.0;
+-const listRowVerticalPadding = 15.5;
+-const listTwoLineRowVerticalPadding = 10.0;
++const listRowMinHeight = 52.0;
++const listRowVerticalPadding = 18.0;
++const listTwoLineRowVerticalPadding = 14.0;
+ 
+ /// How tall a `ListRow` stands around a title and an optional subtitle this
+ /// tall, by default padded as one line or two.
+@@ -110,12 +110,12 @@ const listLeadingSlotWidth = 24.0;
+ /// hangs a leading glyph this far out of its inset so its ink starts on it,
+ /// and sets the title one gap past the ink's right edge.
+ const listLeadingGlyphInkInset = 2.25;
+-const pageToolbarHeight = 72.0;
++const pageToolbarHeight = 86.0;
+ const sheetToolbarHeight = 48.0;
+ const sheetAppBarHeight = 68.0;
+ 
+ /// Where a page's content starts below its app bar.
+-const appBarContentGap = 12.0;
++const appBarContentGap = 16.0;
+ 
+ /// How far into a page's bar a banner rests: 8 below a root page's title,
+ /// whose line ends 51 into the bar, and clear of the bar's 44 buttons.
 --- a/plugins/prism_ui/lib/navigation_bar.dart
 +++ b/plugins/prism_ui/lib/navigation_bar.dart
-@@ -25,13 +25,13 @@
+@@ -25,13 +25,13 @@ class NavigationBar extends StatelessWidget {
    final int selectedIndex;
    final ValueChanged<int> onDestinationSelected;
  
 -  static const _height = 80.0;
-+  static const _height = 84.0;
++  static const _height = 90.0;
  
    @override
    Widget build(BuildContext context) {
@@ -48,7 +105,7 @@
        child: SafeArea(
          child: SizedBox(
            height: _height,
-@@ -70,7 +70,6 @@
+@@ -70,7 +70,6 @@ class _Destination extends StatelessWidget {
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -56,7 +113,7 @@
      return Semantics(
        button: true,
        selected: selected,
-@@ -96,7 +95,7 @@
+@@ -96,7 +95,7 @@ class _Destination extends StatelessWidget {
                          scaleX: t,
                          child: DecoratedBox(
                            decoration: ShapeDecoration(
@@ -65,16 +122,19 @@
                              shape: AppShape.full,
                            ),
                            child: const SizedBox.expand(),
-@@ -108,7 +107,7 @@
+@@ -106,9 +105,9 @@ class _Destination extends StatelessWidget {
+                   ),
+                   IconTheme.merge(
                      data: IconThemeData(
-                       size: 24,
+-                      size: 24,
++                      size: 27,
                        color: selected
 -                          ? colorScheme.primary
 +                          ? colorScheme.onPrimaryContainer
                            : colorScheme.onSurfaceVariant,
                      ),
                      child: destination.icon,
-@@ -124,7 +123,7 @@
+@@ -124,7 +123,7 @@ class _Destination extends StatelessWidget {
                    .of(context, emphasized: true)
                    .copyWith(
                      color: selected
@@ -83,3 +143,69 @@
                          : colorScheme.onSurfaceVariant,
                    ),
              ),
+--- a/plugins/prism_ui/lib/scaffold.dart
++++ b/plugins/prism_ui/lib/scaffold.dart
+@@ -645,8 +645,8 @@ class AppBar extends StatelessWidget {
+         child: DefaultTextStyle(
+           style:
+               titleTextStyle ??
+-              AppTextStyle.title3
+-                  .of(context)
++              AppTextStyle.pageTitle
++                  .of(context, emphasized: true)
+                   .copyWith(color: colorScheme.onSurface),
+           softWrap: false,
+           overflow: TextOverflow.ellipsis,
+--- a/plugins/prism_ui/lib/shape.dart
++++ b/plugins/prism_ui/lib/shape.dart
+@@ -5,13 +5,13 @@ abstract final class AppCorner {
+   static const double none = 0;
+   static const double xs = 4;
+   static const double sm = 8;
+-  static const double md = 16;
+-  static const double lg = 20;
+-  static const double xl = 24;
+-  static const double xxl = 28;
++  static const double md = 20;
++  static const double lg = 26;
++  static const double xl = 32;
++  static const double xxl = 38;
+ 
+   /// An inset grouped list's section, as iOS 27 rounds it.
+-  static const double listGroup = 26;
++  static const double listGroup = 32;
+ 
+   /// UIAlertController's corner on iOS 27, rounder than a sheet's.
+   static const double alert = 34;
+--- a/plugins/prism_ui/lib/typography.dart
++++ b/plugins/prism_ui/lib/typography.dart
+@@ -5,19 +5,19 @@ import 'package:prism_ui/theme_data.dart';
+ /// two steps it lacks: [display] for a dashboard figure, [pageTitle] for an app
+ /// bar.
+ enum AppTextStyle {
+-  display(40, 44, emphasizedWeight: FontWeight.w700),
+-  largeTitle(34, 41, emphasizedWeight: FontWeight.w700),
+-  title1(28, 34, emphasizedWeight: FontWeight.w700),
+-  pageTitle(24, 30, weight: FontWeight.w600, emphasizedWeight: FontWeight.w700),
+-  title2(22, 28, emphasizedWeight: FontWeight.w700),
+-  title3(20, 25),
+-  headline(17, 22, weight: FontWeight.w600),
++  display(48, 52, emphasizedWeight: FontWeight.w800),
++  largeTitle(40, 46, emphasizedWeight: FontWeight.w800),
++  title1(32, 38, emphasizedWeight: FontWeight.w800),
++  pageTitle(29, 35, weight: FontWeight.w700, emphasizedWeight: FontWeight.w800),
++  title2(25, 31, emphasizedWeight: FontWeight.w800),
++  title3(21, 27, weight: FontWeight.w600, emphasizedWeight: FontWeight.w700),
++  headline(18, 23, weight: FontWeight.w600),
+   body(17, 22),
+   callout(16, 21),
+   subheadline(15, 20),
+-  footnote(13, 18),
+-  caption1(12, 16),
+-  caption2(11, 13);
++  footnote(12.5, 17),
++  caption1(11.5, 15),
++  caption2(10.5, 13);
+ 
+   const AppTextStyle(
+     this.size,

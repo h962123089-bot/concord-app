@@ -99,19 +99,31 @@ index 3b2ec8a..4ca3abe 100644
  const maxLogsLength = 1024;
  const maxRequestsLength = 2000;
 diff --git a/lib/common/layout.dart b/lib/common/layout.dart
-index 4163d04..65b36d9 100644
+index 4163d04..2f5fa0b 100644
 --- a/lib/common/layout.dart
 +++ b/lib/common/layout.dart
-@@ -72,9 +72,9 @@ int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {
+@@ -62,19 +62,19 @@ Size windowControlsOverPage({
+ }
+ 
+ int getProxiesColumns(double viewWidth, ProxiesLayout proxiesLayout) {
+-  final columns = max((viewWidth / 250).ceil(), 2);
++  final columns = max((viewWidth / 230).ceil(), 2);
+   return switch (proxiesLayout) {
+     ProxiesLayout.tight => columns + 1,
+     ProxiesLayout.standard => columns,
+-    ProxiesLayout.loose => columns - 1,
++    ProxiesLayout.loose => max(columns - 1, 2),
+   };
+ }
  
  double cardSpacingOf(BuildContext context, ViewMode viewMode) =>
      switch (viewMode) {
 -      ViewMode.mobile => 8.0,
 -      ViewMode.laptop => 12.0,
 -      ViewMode.desktop => 16.0,
-+      ViewMode.mobile => 14.0,
-+      ViewMode.laptop => 16.0,
-+      ViewMode.desktop => 20.0,
++      ViewMode.mobile => 18.0,
++      ViewMode.laptop => 20.0,
++      ViewMode.desktop => 24.0,
      }.mAp(context);
  
  const profileItemMinWidth = 300.0;
@@ -199,10 +211,18 @@ index 5b9acdb..205a10a 100644
                child: NavigationBar(
                  destinations: [
 diff --git a/lib/views/dashboard/dashboard.dart b/lib/views/dashboard/dashboard.dart
-index 77839eb..1258b2a 100644
+index 77839eb..07ad695 100644
 --- a/lib/views/dashboard/dashboard.dart
 +++ b/lib/views/dashboard/dashboard.dart
-@@ -485,25 +485,38 @@ class _MobileDashboard extends ConsumerWidget {
+@@ -2,6 +2,7 @@ import 'dart:math' as math;
+ 
+ import 'package:fl_clash/common/common.dart';
+ import 'package:fl_clash/enum/enum.dart';
++import 'package:fl_clash/models/models.dart';
+ import 'package:fl_clash/providers/providers.dart';
+ import 'package:fl_clash/ui/icons/icons.dart';
+ import 'package:fl_clash/widgets/widgets.dart';
+@@ -485,25 +486,38 @@ class _MobileDashboard extends ConsumerWidget {
                // A lazy list estimates the cards it has not laid out from the
                // ones it has; cards this uneven move the scroll end as it goes.
                sliver: SliverToBoxAdapter(
@@ -260,14 +280,15 @@ index 77839eb..1258b2a 100644
                ),
              );
            },
-@@ -513,6 +526,95 @@ class _MobileDashboard extends ConsumerWidget {
+@@ -513,6 +527,161 @@ class _MobileDashboard extends ConsumerWidget {
    }
  }
  
-+/// The phone home as a fixed card flow: a hero status card, upload and
-+/// download as two big tiles, the outbound mode, then profile and proxy
-+/// groups side by side. Cards the user added beyond those follow full
-+/// width; the edit mode keeps the reorderable flow.
++/// The phone home as a Bento card flow: a greeting header, the hero status
++/// card, one full-width speed card, profile and proxy groups in unequal
++/// columns, the outbound mode, and the connection counts as a stat strip.
++/// Cards the user added beyond those follow full width; the edit mode keeps
++/// the reorderable flow.
 +class _CardFlowDashboard extends StatelessWidget {
 +  const _CardFlowDashboard({
 +    required this.platform,
@@ -304,24 +325,11 @@ index 77839eb..1258b2a 100644
 +      spacing: gap,
 +      crossAxisAlignment: CrossAxisAlignment.stretch,
 +      children: [
++        const _HomeHeader(),
 +        if (has.contains(DashboardWidget.currentOutbound))
 +          _card(DashboardWidget.currentOutbound, const StatusCard()),
 +        if (has.contains(DashboardWidget.networkSpeed))
-+          SizedBox(
-+            height: 168,
-+            child: Row(
-+              spacing: gap,
-+              crossAxisAlignment: CrossAxisAlignment.stretch,
-+              children: [
-+                for (final direction in TrafficDirection.values)
-+                  Expanded(
-+                    child: _OnScreen(child: SpeedCard(direction: direction)),
-+                  ),
-+              ],
-+            ),
-+          ),
-+        if (has.contains(DashboardWidget.outboundMode))
-+          _card(DashboardWidget.outboundMode, const OutboundModeCard()),
++          _card(DashboardWidget.networkSpeed, const NetworkSpeedCard()),
 +        if (has.contains(DashboardWidget.profiles) &&
 +            has.contains(DashboardWidget.proxyGroups))
 +          IntrinsicHeight(
@@ -330,9 +338,11 @@ index 77839eb..1258b2a 100644
 +              crossAxisAlignment: CrossAxisAlignment.stretch,
 +              children: [
 +                Expanded(
++                  flex: 3,
 +                  child: _card(DashboardWidget.profiles, const ProfilesCard()),
 +                ),
 +                Expanded(
++                  flex: 2,
 +                  child: _card(
 +                    DashboardWidget.proxyGroups,
 +                    const ProxyGroupsSummaryCard(),
@@ -347,8 +357,84 @@ index 77839eb..1258b2a 100644
 +          if (has.contains(DashboardWidget.proxyGroups))
 +            _card(DashboardWidget.proxyGroups, const ProxyGroupsSummaryCard()),
 +        ],
++        if (has.contains(DashboardWidget.outboundMode))
++          _card(DashboardWidget.outboundMode, const OutboundModeCard()),
++        const _OnScreen(child: ConnectionStatsCard()),
 +        for (final widget in rest) _card(widget, widget.card),
 +      ],
++    );
++  }
++}
++
++/// The greeting over the card flow: the app name as an eyebrow, the time of
++/// day in display type, and whether the tunnel is up under it.
++class _HomeHeader extends ConsumerWidget {
++  const _HomeHeader();
++
++  @override
++  Widget build(BuildContext context, WidgetRef ref) {
++    final running = ref.watch(isStartProvider);
++    final profile = ref.watch(currentProfileProvider);
++    final hour = DateTime.now().hour;
++    final zh = Localizations.localeOf(context).languageCode == 'zh';
++    final greeting = switch (hour) {
++      >= 5 && < 12 => zh ? '上午好' : 'Good morning',
++      >= 12 && < 18 => zh ? '下午好' : 'Good afternoon',
++      >= 18 && < 23 => zh ? '晚上好' : 'Good evening',
++      _ => zh ? '夜深了' : 'Good night',
++    };
++    final appLocalizations = context.appLocalizations;
++    final status = running
++        ? appLocalizations.running
++        : appLocalizations.notRunning;
++    return Padding(
++      padding: const EdgeInsets.fromLTRB(6, 10, 6, 2),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Text(
++            'CONCORD',
++            style: AppTextStyle.caption1
++                .of(context, emphasized: true)
++                .copyWith(
++                  color: context.colorScheme.primary,
++                  letterSpacing: 3.2,
++                ),
++          ),
++          const SizedBox(height: 6),
++          Text(
++            greeting,
++            maxLines: 1,
++            overflow: TextOverflow.ellipsis,
++            style: AppTextStyle.largeTitle.of(context, emphasized: true),
++          ),
++          const SizedBox(height: 6),
++          Row(
++            spacing: 8,
++            children: [
++              DecoratedBox(
++                decoration: ShapeDecoration(
++                  color: running
++                      ? context.colorScheme.success
++                      : context.colorScheme.outline,
++                  shape: AppShape.circle,
++                ),
++                child: const SizedBox.square(dimension: 9),
++              ),
++              Flexible(
++                child: Text(
++                  profile == null ? status : '$status · ${profile.realLabel}',
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                  style: AppTextStyle.subheadline
++                      .of(context)
++                      .copyWith(color: context.colorScheme.onSurfaceVariant),
++                ),
++              ),
++            ],
++          ),
++        ],
++      ),
 +    );
 +  }
 +}
@@ -357,7 +443,7 @@ index 77839eb..1258b2a 100644
  /// update still costs Impeller a frame of the whole screen.
  class _OnScreen extends StatefulWidget {
 diff --git a/lib/views/dashboard/style.dart b/lib/views/dashboard/style.dart
-index c7122da..e9031fc 100644
+index c7122da..09ccac8 100644
 --- a/lib/views/dashboard/style.dart
 +++ b/lib/views/dashboard/style.dart
 @@ -114,20 +114,20 @@ abstract final class DashboardShadows {
@@ -369,14 +455,15 @@ index c7122da..e9031fc 100644
 -  static const block = 20.0;
 -  static const mobileBlock = 22.0;
 -  static const tab = 16.0;
-+  static const desktopCard = 28.0;
-+  static const mobileCard = 28.0;
-+  static const block = 18.0;
-+  static const mobileBlock = 18.0;
-+  static const tab = 18.0;
-   static const tableHeader = 12.0;
+-  static const tableHeader = 12.0;
 -  static const badge = 14.0;
-+  static const badge = 16.0;
++  static const desktopCard = 34.0;
++  static const mobileCard = 38.0;
++  static const block = 24.0;
++  static const mobileBlock = 24.0;
++  static const tab = 24.0;
++  static const tableHeader = 14.0;
++  static const badge = 18.0;
  }
  
  /// What the app's large cards, the dashboard's, the usage summary and the
@@ -384,13 +471,28 @@ index c7122da..e9031fc 100644
  abstract final class LargeCardInsets {
 -  static const narrow = EdgeInsets.symmetric(horizontal: 20, vertical: 18);
 -  static const wide = EdgeInsets.symmetric(horizontal: 22, vertical: 20);
-+  static const narrow = EdgeInsets.symmetric(horizontal: 22, vertical: 20);
-+  static const wide = EdgeInsets.symmetric(horizontal: 24, vertical: 22);
++  static const narrow = EdgeInsets.symmetric(horizontal: 24, vertical: 22);
++  static const wide = EdgeInsets.symmetric(horizontal: 28, vertical: 24);
  }
  
  final _groupedFormat = NumberFormat.decimalPattern('en');
+@@ -144,12 +144,12 @@ String dashboardTraffic(num bytes) {
+ 
+ /// The dashboard's text roles; every figure reads in tabular digits.
+ abstract final class DashboardText {
+-  static TextStyle cardTitle(BuildContext context) => AppTextStyle.footnote
++  static TextStyle cardTitle(BuildContext context) => AppTextStyle.subheadline
+       .of(context, emphasized: true)
+       .copyWith(color: context.colorScheme.onSurfaceVariant);
+ 
+   static TextStyle mobileCardTitle(BuildContext context) =>
+-      AppTextStyle.subheadline.of(context, emphasized: true);
++      AppTextStyle.title3.of(context, emphasized: true);
+ 
+   static TextStyle label(BuildContext context, {Color? color}) => AppTextStyle
+       .caption1
 diff --git a/lib/views/dashboard/widgets/card.dart b/lib/views/dashboard/widgets/card.dart
-index ec32d7c..3b87b17 100644
+index ec32d7c..516cdf0 100644
 --- a/lib/views/dashboard/widgets/card.dart
 +++ b/lib/views/dashboard/widgets/card.dart
 @@ -33,6 +33,7 @@ class DashboardCard extends StatelessWidget {
@@ -420,39 +522,247 @@ index ec32d7c..3b87b17 100644
      final card = Container(
        clipBehavior: clipBehavior,
        decoration: ShapeDecoration(color: color, shape: shape),
+@@ -191,8 +195,8 @@ class DashboardCardHeader extends StatelessWidget {
+     this.scalesDown = false,
+   });
+ 
+-  static const height = 24.0;
+-  static const glyphSize = 18.0;
++  static const height = 32.0;
++  static const glyphSize = 22.0;
+ 
+   final Glyph? glyph;
+   final String title;
+@@ -211,7 +215,6 @@ class DashboardCardHeader extends StatelessWidget {
+     final mobile = !DashboardDensityScope.of(context).isDesktop;
+     final scale = DashboardDensityScope.scaleOf(context);
+     final colorScheme = context.colorScheme;
+-    final iconColor = colorScheme.onSurfaceVariant;
+     final style = mobile
+         ? DashboardText.mobileCardTitle(context)
+         : DashboardText.cardTitle(context);
+@@ -247,12 +250,25 @@ class DashboardCardHeader extends StatelessWidget {
+       );
+     }
+     return SizedBox(
+-      height: (mobile ? 26 : height) * scale,
++      height: (mobile ? 38 : height) * scale,
+       child: Row(
+-        spacing: 8,
++        spacing: 12,
+         children: [
+           if (glyph case final glyph?)
+-            GlyphIcon(glyph, size: glyphSize, color: iconColor),
++            Container(
++              width: (mobile ? 38 : 32) * scale,
++              height: (mobile ? 38 : 32) * scale,
++              alignment: Alignment.center,
++              decoration: ShapeDecoration(
++                color: colorScheme.primaryContainer,
++                shape: AppShape.all(14),
++              ),
++              child: GlyphIcon(
++                glyph,
++                size: glyphSize,
++                color: colorScheme.onPrimaryContainer,
++              ),
++            ),
+           Expanded(
+             child: end.isEmpty
+                 ? start
+@@ -382,8 +398,8 @@ class DashboardChip extends StatelessWidget {
+       ),
+     };
+     return Container(
+-      height: large ? 28 : 24,
+-      padding: EdgeInsets.symmetric(horizontal: large ? 12 : 10),
++      height: large ? 32 : 27,
++      padding: EdgeInsets.symmetric(horizontal: large ? 14 : 11),
+       decoration: ShapeDecoration(color: background, shape: AppShape.full),
+       child: Row(
+         mainAxisSize: MainAxisSize.min,
+diff --git a/lib/views/dashboard/widgets/connection_stats.dart b/lib/views/dashboard/widgets/connection_stats.dart
+index fcbb708..369b9d7 100644
+--- a/lib/views/dashboard/widgets/connection_stats.dart
++++ b/lib/views/dashboard/widgets/connection_stats.dart
+@@ -113,7 +113,7 @@ class _Count extends StatelessWidget {
+       maxLines: 1,
+       style: DashboardText.figure(
+         context,
+-        AppTextStyle.title2,
++        AppTextStyle.title1,
+       ).copyWith(letterSpacing: 0),
+     );
+   }
+@@ -132,12 +132,12 @@ class _Stat extends StatelessWidget {
+       child: PressSurface(
+         fill: Colors.transparent,
+         shape: shape,
+-        padding: const EdgeInsets.symmetric(vertical: 10),
++        padding: const EdgeInsets.symmetric(vertical: 18),
+         childFills: true,
+         onPressed: () => openDashboardFeed(context, feed),
+         child: Column(
+           mainAxisAlignment: MainAxisAlignment.center,
+-          spacing: 2,
++          spacing: 4,
+           children: [
+             count,
+             Text(
+diff --git a/lib/views/dashboard/widgets/outbound_mode.dart b/lib/views/dashboard/widgets/outbound_mode.dart
+index 3df2c68..bee7fcf 100644
+--- a/lib/views/dashboard/widgets/outbound_mode.dart
++++ b/lib/views/dashboard/widgets/outbound_mode.dart
+@@ -48,7 +48,7 @@ void changeOutboundMode(WidgetRef ref, Mode mode) {
+ class OutboundModeCard extends ConsumerWidget {
+   const OutboundModeCard({super.key});
+ 
+-  static const _outer = 26.0;
++  static const _outer = 30.0;
+ 
+   @override
+   Widget build(BuildContext context, WidgetRef ref) {
+@@ -56,7 +56,7 @@ class OutboundModeCard extends ConsumerWidget {
+       patchClashConfigProvider.select((state) => state.mode),
+     );
+     final tone = DashboardColors.of(context).tone;
+-    final style = AppTextStyle.footnote.of(context, emphasized: true);
++    final style = AppTextStyle.subheadline.of(context, emphasized: true);
+     final noProfile = _hasNoProfile(ref);
+     return DashboardCard(
+       semanticLabel: context.appLocalizations.outboundMode,
+@@ -66,7 +66,7 @@ class OutboundModeCard extends ConsumerWidget {
+             glyph: AppGlyphs.split,
+             title: context.appLocalizations.outbound,
+           ),
+-          const SizedBox(height: 12),
++          const SizedBox(height: 16),
+           if (noProfile)
+             ConstrainedBox(
+               constraints: const BoxConstraints(minHeight: 52),
+@@ -90,14 +90,14 @@ class OutboundModeCard extends ConsumerWidget {
+                       semanticLabel: item.label,
+                       onTap: () => changeOutboundMode(ref, item),
+                       builder: (foreground) => SizedBox(
+-                        height: 52,
++                        height: 68,
+                         child: Column(
+                           mainAxisAlignment: MainAxisAlignment.center,
+-                          spacing: 2,
++                          spacing: 5,
+                           children: [
+                             GlyphIcon(
+                               outboundModeGlyphOf(item),
+-                              size: 18,
++                              size: 24,
+                               color: foreground,
+                             ),
+                             Text(
+diff --git a/lib/views/dashboard/widgets/profiles.dart b/lib/views/dashboard/widgets/profiles.dart
+index ecba5d2..8c64657 100644
+--- a/lib/views/dashboard/widgets/profiles.dart
++++ b/lib/views/dashboard/widgets/profiles.dart
+@@ -83,11 +83,11 @@ class ProfilesCard extends ConsumerWidget {
+     final updatedAt = profile?.lastUpdateDate;
+     final label = DashboardText.label(context);
+     final figure = mobile
+-        ? AppTextStyle.title3
++        ? AppTextStyle.title1
+         : (compact ? AppTextStyle.callout : AppTextStyle.headline);
+-    final name = mobile || !compact
+-        ? AppTextStyle.headline
+-        : AppTextStyle.callout;
++    final name = mobile
++        ? AppTextStyle.title2
++        : (!compact ? AppTextStyle.headline : AppTextStyle.callout);
+     final endText = switch ((profile, expiry)) {
+       (_, final expiry?) => appLocalizations.profileDaysLeft(_daysLeft(expiry)),
+       (final profile?, null) => _sourceOf(context, profile.type),
+@@ -166,7 +166,7 @@ class ProfilesCard extends ConsumerWidget {
+                 ),
+             ],
+           ),
+-          SizedBox(height: mobile ? 12 : 10),
++          SizedBox(height: mobile ? 16 : 10),
+           if (compact && end != null)
+             DashboardCappedRow(spacing: _rowGap, start: nameRow, end: end)
+           else
+@@ -201,7 +201,7 @@ class ProfilesCard extends ConsumerWidget {
+               },
+             ),
+           if (profile != null) ...[
+-            if (mobile) const SizedBox(height: 14) else const Spacer(),
++            if (mobile) const SizedBox(height: 18) else const Spacer(),
+             if (usage != null)
+               _UsageMeter(usage: usage, figure: figure, gap: mobile ? 8 : 6)
+             else
 diff --git a/lib/views/dashboard/widgets/status_card.dart b/lib/views/dashboard/widgets/status_card.dart
-index 20332eb..8041305 100644
+index 20332eb..823eb2d 100644
 --- a/lib/views/dashboard/widgets/status_card.dart
 +++ b/lib/views/dashboard/widgets/status_card.dart
-@@ -22,13 +22,13 @@ _Button _buttonOf(StatusCardStyle style, DashboardDensity density) =>
+@@ -22,14 +22,14 @@ _Button _buttonOf(StatusCardStyle style, DashboardDensity density) =>
        (DashboardDensity.standard, _) => (size: 104, slot: 120, end: 22),
        (DashboardDensity.compact, _) => (size: 84, slot: 100, end: 20),
        (DashboardDensity.mobile, StatusCardStyle.classic) => (
 -        size: 88,
 -        slot: 88,
 -        end: 16,
-+        size: 104,
-+        slot: 104,
-+        end: 18,
++        size: 128,
++        slot: 128,
++        end: 20,
        ),
        (DashboardDensity.mobile, StatusCardStyle.bloom) => (
 -        size: 100,
 -        slot: 100,
-+        size: 112,
-+        slot: 112,
-         end: 18,
+-        end: 18,
++        size: 136,
++        slot: 136,
++        end: 20,
        ),
      };
-@@ -139,6 +139,7 @@ class StatusCard extends ConsumerWidget {
+ 
+@@ -139,6 +139,15 @@ class StatusCard extends ConsumerWidget {
      if (!suAccessGlowShown) {
        return DashboardCard(
          padding: EdgeInsets.zero,
-+        color: running ? context.colorScheme.primaryContainer : null,
++        side: BorderSide(
++          color: context.colorScheme.primary.withValues(
++            alpha: running ? 0.35 : 0.18,
++          ),
++          width: 1.5,
++        ),
++        color: running
++            ? context.colorScheme.primaryContainer
++            : context.colorScheme.surfaceContainerLow,
          semanticLabel: context.appLocalizations.status,
          child: content,
        );
+diff --git a/lib/views/dashboard/widgets/status_metrics.dart b/lib/views/dashboard/widgets/status_metrics.dart
+index e099c02..f777bbe 100644
+--- a/lib/views/dashboard/widgets/status_metrics.dart
++++ b/lib/views/dashboard/widgets/status_metrics.dart
+@@ -34,12 +34,12 @@ StatusMetrics statusMetricsOf(DashboardDensity density) => switch (density) {
+     figure: AppTextStyle.title1,
+   ),
+   DashboardDensity.mobile => (
+-    padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 0, 18),
+-    gap: 10,
+-    heroTop: 12,
+-    cellGap: 24,
+-    badgeSize: 48,
+-    ip: AppTextStyle.title2,
+-    figure: AppTextStyle.largeTitle,
++    padding: const EdgeInsetsDirectional.fromSTEB(24, 24, 0, 24),
++    gap: 14,
++    heroTop: 18,
++    cellGap: 28,
++    badgeSize: 58,
++    ip: AppTextStyle.title1,
++    figure: AppTextStyle.display,
+   ),
+ };
 diff --git a/lib/views/dashboard/widgets/traffic.dart b/lib/views/dashboard/widgets/traffic.dart
-index 02e54e8..33edbb1 100644
+index 02e54e8..b974e13 100644
 --- a/lib/views/dashboard/widgets/traffic.dart
 +++ b/lib/views/dashboard/widgets/traffic.dart
 @@ -105,8 +105,11 @@ class SpeedCard extends ConsumerWidget {
@@ -505,45 +815,542 @@ index 02e54e8..33edbb1 100644
                      ],
                    ),
                  ),
-@@ -169,7 +173,7 @@ class SpeedCard extends ConsumerWidget {
-                 _Figure(
-                   show: speed,
-                   unit: _speedUnit(speed),
--                  style: compact
-+                  style: compact || mobile
-                       ? AppTextStyle.largeTitle
-                       : AppTextStyle.display,
-                   unitStyle: AppTextStyle.subheadline,
+@@ -189,7 +193,8 @@ class SpeedCard extends ConsumerWidget {
+   }
+ }
+ 
+-/// The phone's single card: both directions side by side.
++/// The phone's speed card: the download as a display figure, the upload
++/// beside it, and both curves running the full width under them.
+ class NetworkSpeedCard extends ConsumerWidget {
+   const NetworkSpeedCard({super.key});
+ 
+@@ -198,127 +203,103 @@ class NetworkSpeedCard extends ConsumerWidget {
+     final traffics = ref.watch(trafficsProvider);
+     final total = ref.watch(totalTrafficProvider);
+     final latest = traffics.list.safeLast(const Traffic());
+-    return DashboardCard(
+-      semanticLabel: context.appLocalizations.networkSpeed,
+-      child: Column(
++    Widget directionColumn(
++      TrafficDirection direction, {
++      required AppTextStyle figure,
++      required bool end,
++    }) {
++      final speed = direction.of(latest).traffic;
++      final align = end ? CrossAxisAlignment.end : CrossAxisAlignment.start;
++      return Column(
++        crossAxisAlignment: align,
+         children: [
+-          DashboardCardHeader(
+-            glyph: AppGlyphs.speed,
+-            title: context.appLocalizations.networkSpeed,
+-          ),
+-          const SizedBox(height: 12),
+           Row(
+-            spacing: 10,
++            mainAxisSize: MainAxisSize.min,
++            spacing: 5,
+             children: [
+-              for (final direction in TrafficDirection.values)
+-                Expanded(
+-                  child: _SpeedTile(
+-                    direction: direction,
+-                    speed: direction.of(latest),
+-                    total: direction.of(total),
+-                    traffics: traffics,
+-                  ),
+-                ),
++              GlyphIcon(
++                direction.glyph,
++                size: 17,
++                color: direction.glyphColorOf(context),
++              ),
++              Text(
++                direction.labelOf(context),
++                maxLines: 1,
++                style: DashboardText.cardTitle(context),
++              ),
+             ],
+           ),
+-        ],
+-      ),
+-    );
+-  }
+-}
+-
+-/// Keeps one shape at every width, growing only when the text needs more. The
+-/// chart fills the tile under the title row, behind the figure and the total.
+-class _SpeedTile extends StatelessWidget {
+-  const _SpeedTile({
+-    required this.direction,
+-    required this.speed,
+-    required this.total,
+-    required this.traffics,
+-  });
+-
+-  final TrafficDirection direction;
+-  final num speed;
+-  final num total;
+-  final FixedList<Traffic> traffics;
+-
+-  static const _aspectRatio = 1.45;
+-  static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 12);
+-  static const _titleGap = 4.0;
+-  static const _bleed = 2.0;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    final color = direction.glyphColorOf(context);
+-    final show = speed.traffic;
+-    final scale = DashboardDensityScope.scaleOf(context);
+-    final chartTop =
+-        _padding.top + _titleGap + AppTextStyle.footnote.leading * scale;
+-    return LayoutBuilder(
+-      builder: (context, constraints) {
+-        return Container(
+-          constraints: BoxConstraints(
+-            minHeight: constraints.maxWidth / _aspectRatio,
++          const SizedBox(height: 4),
++          _Figure(
++            show: speed,
++            unit: _speedUnit(speed),
++            style: figure,
++            unitStyle: AppTextStyle.subheadline,
+           ),
+-          clipBehavior: Clip.antiAlias,
+-          decoration: ShapeDecoration(
+-            color: DashboardColors.of(context).tone,
+-            shape: AppShape.all(DashboardCorner.mobileBlock),
++          Text(
++            context.appLocalizations.trafficTotal(
++              dashboardTraffic(direction.of(total)),
++            ),
++            maxLines: 1,
++            overflow: TextOverflow.ellipsis,
++            style: DashboardText.label(context),
+           ),
+-          child: Stack(
+-            children: [
+-              Positioned(
+-                left: -_bleed,
+-                right: -_bleed,
+-                top: chartTop,
+-                bottom: -_bleed,
+-                child: _SpeedChart(context, direction, traffics),
+-              ),
+-              Padding(
+-                padding: _padding,
+-                child: Column(
++        ],
++      );
++    }
++
++    return DashboardCard(
++      padding: EdgeInsets.zero,
++      clipBehavior: Clip.antiAlias,
++      semanticLabel: context.appLocalizations.networkSpeed,
++      child: Stack(
++        children: [
++          for (final direction in TrafficDirection.values)
++            Positioned(
++              left: -_chartBleed,
++              right: -_chartBleed,
++              bottom: -_chartBleed,
++              height: 118,
++              child: _SpeedChart(context, direction, traffics),
++            ),
++          Padding(
++            padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
++            child: Column(
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                DashboardCardHeader(
++                  glyph: AppGlyphs.speed,
++                  title: context.appLocalizations.networkSpeed,
++                ),
++                const SizedBox(height: 16),
++                Row(
+                   crossAxisAlignment: CrossAxisAlignment.start,
++                  spacing: 16,
+                   children: [
+-                    Row(
+-                      spacing: 4,
+-                      children: [
+-                        GlyphIcon(direction.glyph, size: 16, color: color),
+-                        Flexible(
+-                          child: Text(
+-                            direction.labelOf(context),
+-                            maxLines: 1,
+-                            overflow: TextOverflow.ellipsis,
+-                            style: AppTextStyle.footnote
+-                                .of(context, emphasized: true)
+-                                .copyWith(
+-                                  color: context.colorScheme.onSurfaceVariant,
+-                                ),
+-                          ),
+-                        ),
+-                      ],
+-                    ),
+-                    const SizedBox(height: _titleGap),
+-                    _Figure(
+-                      show: show,
+-                      unit: _speedUnit(show),
+-                      style: AppTextStyle.title1,
+-                      unitStyle: AppTextStyle.footnote,
++                    Expanded(
++                      flex: 3,
++                      child: directionColumn(
++                        TrafficDirection.download,
++                        figure: AppTextStyle.display,
++                        end: false,
++                      ),
+                     ),
+-                    Text(
+-                      context.appLocalizations.trafficTotal(
+-                        dashboardTraffic(total),
++                    Expanded(
++                      flex: 2,
++                      child: directionColumn(
++                        TrafficDirection.upload,
++                        figure: AppTextStyle.title1,
++                        end: true,
+                       ),
+-                      maxLines: 1,
+-                      overflow: TextOverflow.ellipsis,
+-                      style: DashboardText.label(context),
+                     ),
+                   ],
+                 ),
+-              ),
+-            ],
++                const SizedBox(height: 88),
++              ],
++            ),
+           ),
+-        );
+-      },
++        ],
++      ),
+     );
+   }
+ }
+diff --git a/lib/views/logs.dart b/lib/views/logs.dart
+index b90905a..e0f760a 100644
+--- a/lib/views/logs.dart
++++ b/lib/views/logs.dart
+@@ -546,6 +546,7 @@ class LogItem extends StatelessWidget {
+     return DecorationListItem(
+       isSelected: selected,
+       alignment: ListRowAlignment.top,
++      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+       onPressed: onPressed,
+       title: Row(
+         spacing: 8,
+@@ -564,7 +565,7 @@ class LogItem extends StatelessWidget {
+         ],
+       ),
+       subtitle: Padding(
+-        padding: const EdgeInsets.only(top: 4),
++        padding: const EdgeInsets.only(top: 6),
+         child: _LogContent(payload: payload, tone: tone, singleLine: false),
+       ),
+     );
+@@ -587,7 +588,7 @@ class _LevelChip extends StatelessWidget {
+         shape: AppShape.sm,
+       ),
+       child: Padding(
+-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
++        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+         child: Text(
+           level.name,
+           maxLines: 1,
+@@ -614,9 +615,11 @@ class _LogContent extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final colorScheme = context.colorScheme;
+-    final primary = AppTextStyle.subheadline.of(context);
+-    final secondary = (singleLine ? primary : AppTextStyle.footnote.of(context))
+-        .copyWith(color: colorScheme.onSurfaceVariant);
++    final primary = AppTextStyle.callout.of(context);
++    final secondary =
++        (singleLine ? primary : AppTextStyle.subheadline.of(context)).copyWith(
++          color: colorScheme.onSurfaceVariant,
++        );
+     final route = payload.route;
+     if (route == null) {
+       return Text(
+diff --git a/lib/views/profiles/profiles.dart b/lib/views/profiles/profiles.dart
+index e7e8352..84f944b 100644
+--- a/lib/views/profiles/profiles.dart
++++ b/lib/views/profiles/profiles.dart
+@@ -28,10 +28,11 @@ Future<void> syncProfile(WidgetRef ref, Profile profile) async {
+ 
+ double get _profileItemHeight {
+   final measure = globalState.measure;
+-  return listRowExtent(
+-    titleHeight: measure.textHeight(AppTextStyle.headline),
+-    subtitleHeight: measure.textHeight(AppTextStyle.footnote),
+-  );
++  return 52 +
++      measure.textHeight(AppTextStyle.title3) +
++      6 +
++      measure.textHeight(AppTextStyle.footnote) +
++      22;
+ }
+ 
+ class ProfilesView extends ConsumerStatefulWidget {
+@@ -533,36 +534,98 @@ class ProfileItem extends ConsumerWidget {
+       menuBuilder: isUpdating ? null : (context) => _menuItems(context, ref),
+       child: Card(
+         enterActionsOnRight: true,
+-        radius: AppCorner.xl,
++        radius: AppCorner.xxl,
+         isSelected: isSelected,
++        fill: isSelected ? context.colorScheme.primaryContainer : null,
+         onPressed: () {
+           onChanged(profile.id);
+         },
+-        child: ListItem(
++        child: Padding(
+           key: Key(profile.id.toString()),
+-          minTileHeight: _profileItemHeight,
+-          trailing: Row(
+-            mainAxisSize: MainAxisSize.min,
+-            spacing: 8,
++          padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
++          child: Column(
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            mainAxisAlignment: MainAxisAlignment.center,
+             children: [
+-              if (profile.type == ProfileType.custom)
+-                _GroupsCountChip(profileId: profile.id)
+-              else
+-                _buildTrailing(context, isUpdating: isUpdating),
+-              if (isSelected) const SelectionBadge(size: 24),
++              Row(
++                spacing: 16,
++                children: [
++                  Container(
++                    width: 56,
++                    height: 56,
++                    alignment: Alignment.center,
++                    decoration: ShapeDecoration(
++                      color: isSelected
++                          ? context.colorScheme.primary
++                          : context.colorScheme.primaryContainer,
++                      shape: AppShape.all(20),
++                    ),
++                    child: GlyphIcon(
++                      AppGlyphs.profiles,
++                      size: 28,
++                      color: isSelected
++                          ? context.colorScheme.onPrimary
++                          : context.colorScheme.onPrimaryContainer,
++                    ),
++                  ),
++                  Expanded(
++                    child: Column(
++                      crossAxisAlignment: CrossAxisAlignment.start,
++                      mainAxisSize: MainAxisSize.min,
++                      children: [
++                        ChipTitle(
++                          title: profile.realLabel,
++                          expire: subscriptionInfo?.expireDate,
++                          style: AppTextStyle.title3.of(
++                            context,
++                            emphasized: true,
++                          ),
++                        ),
++                        const SizedBox(height: 4),
++                        Text(
++                          _subtitle(context),
++                          style: AppTextStyle.footnote
++                              .of(context)
++                              .copyWith(
++                                color: context.colorScheme.onSurfaceVariant,
++                              ),
++                          maxLines: 1,
++                          overflow: TextOverflow.ellipsis,
++                        ),
++                      ],
++                    ),
++                  ),
++                  if (profile.type == ProfileType.custom)
++                    _GroupsCountChip(profileId: profile.id)
++                  else
++                    _buildTrailing(context, isUpdating: isUpdating),
++                  if (isSelected) const SelectionBadge(size: 28),
++                ],
++              ),
++              if (subscriptionInfo?.usage case final usage?) ...[
++                const SizedBox(height: 16),
++                ClipRSuperellipse(
++                  borderRadius: AppRadius.full,
++                  child: SizedBox(
++                    height: 8,
++                    child: Stack(
++                      children: [
++                        Positioned.fill(
++                          child: ColoredBox(
++                            color: context.colorScheme.surfaceContainerHighest,
++                          ),
++                        ),
++                        FractionallySizedBox(
++                          widthFactor: usage.clamp(0.0, 1.0).toDouble(),
++                          child: ColoredBox(color: context.colorScheme.primary),
++                        ),
++                      ],
++                    ),
++                  ),
++                ),
++              ],
+             ],
+           ),
+-          title: ChipTitle(
+-            title: profile.realLabel,
+-            expire: subscriptionInfo?.expireDate,
+-            style: AppTextStyle.headline.of(context),
+-          ),
+-          subtitle: Text(
+-            _subtitle(context),
+-            style: AppTextStyle.footnote.of(context).toLighter,
+-            maxLines: 1,
+-            overflow: TextOverflow.ellipsis,
+-          ),
+         ),
+       ),
+     );
 diff --git a/lib/views/proxies/card.dart b/lib/views/proxies/card.dart
-index 86e048b..90f484e 100644
+index 86e048b..fb1b80d 100644
 --- a/lib/views/proxies/card.dart
 +++ b/lib/views/proxies/card.dart
-@@ -204,7 +204,7 @@ class ProxyCard extends ConsumerWidget {
+@@ -67,7 +67,7 @@ class ProxyCard extends ConsumerWidget {
+           proxy.name,
+           maxLines: 1,
+           overflow: TextOverflow.ellipsis,
+-          style: AppTextStyle.subheadline.of(context),
++          style: AppTextStyle.subheadline.of(context, emphasized: true),
+         ),
+       );
+     } else {
+@@ -77,7 +77,7 @@ class ProxyCard extends ConsumerWidget {
+           proxy.name,
+           maxLines: 2,
+           overflow: TextOverflow.ellipsis,
+-          style: AppTextStyle.subheadline.of(context),
++          style: AppTextStyle.subheadline.of(context, emphasized: true),
+         ),
+       );
+     }
+@@ -143,7 +143,7 @@ class ProxyCard extends ConsumerWidget {
+         .of(context)
+         .copyWith(
+           overflow: TextOverflow.ellipsis,
+-          color: context.colorScheme.onSurface.opacity80,
++          color: context.colorScheme.onSurfaceVariant,
+         );
+     final details = isLoose
+         ? Column(
+@@ -199,12 +199,13 @@ class ProxyCard extends ConsumerWidget {
+             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
+           ),
+           child: Card(
+-            radius: AppCorner.lg,
++            radius: AppCorner.xl,
++            fill: inUse ? context.colorScheme.primaryContainer : null,
+             enterActionsOnRight: true,
              key: key,
              onPressed: () => _handleSelect(ref),
              isSelected: inUse,
 -            padding: const EdgeInsets.symmetric(horizontal: 12),
-+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
++            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
              child: Column(
                mainAxisSize: MainAxisSize.min,
                crossAxisAlignment: CrossAxisAlignment.start,
+@@ -220,7 +221,7 @@ class ProxyCard extends ConsumerWidget {
+                       const SelectionBadge(),
+                   ],
+                 ),
+-                const SizedBox(height: 8),
++                const SizedBox(height: 12),
+                 details,
+               ],
+             ),
+@@ -388,7 +389,7 @@ class _DelayTextState extends ConsumerState<_DelayText> {
+                             ? '$delay ms'
+                             : delayFailureText(delay, context.appLocalizations),
+                         maxLines: 1,
+-                        style: AppTextStyle.caption2
++                        style: AppTextStyle.footnote
+                             .of(context, emphasized: true)
+                             .copyWith(
+                               overflow: TextOverflow.ellipsis,
 diff --git a/lib/views/proxies/common.dart b/lib/views/proxies/common.dart
-index 4f5db28..5172d8b 100644
+index 4f5db28..9d45ea8 100644
 --- a/lib/views/proxies/common.dart
 +++ b/lib/views/proxies/common.dart
-@@ -17,7 +17,7 @@ int getGroupColumns(ViewMode mode, double width, double gap) {
+@@ -5,7 +5,7 @@ import 'package:fl_clash/state.dart';
+ import 'package:flutter/widgets.dart';
+ import 'package:prism_ui/typography.dart';
+ 
+-const proxyGridSpacing = 8.0;
++const proxyGridSpacing = 12.0;
+ 
+ int getGroupColumns(ViewMode mode, double width, double gap) {
+   const minWidth = 360.0;
+@@ -17,21 +17,21 @@ int getGroupColumns(ViewMode mode, double width, double gap) {
  
  double get listHeaderHeight {
    final measure = globalState.measure;
 -  return 20 +
-+  return 34 +
-       measure.textHeight(AppTextStyle.callout) +
-       2 +
-       measure.textHeight(AppTextStyle.caption1) +
+-      measure.textHeight(AppTextStyle.callout) +
+-      2 +
+-      measure.textHeight(AppTextStyle.caption1) +
+-      2;
++  return 56 +
++      measure.textHeight(AppTextStyle.title3) +
++      8 +
++      measure.textHeight(AppTextStyle.subheadline) +
++      4;
+ }
+ 
+ double getItemHeight(ProxyCardType proxyCardType) {
+   final measure = globalState.measure;
+   final baseHeight =
+-      16 +
++      24 +
+       measure.textHeight(AppTextStyle.subheadline) * 2 +
+       measure.textHeight(AppTextStyle.footnote) +
+-      8 +
+-      4;
++      12 +
++      6;
+   return switch (proxyCardType) {
+     ProxyCardType.loose =>
+       baseHeight + measure.textHeight(AppTextStyle.footnote) + 6,
 diff --git a/lib/views/proxies/list.dart b/lib/views/proxies/list.dart
-index dfbcd42..e118470 100644
+index dfbcd42..c2b8ca5 100644
 --- a/lib/views/proxies/list.dart
 +++ b/lib/views/proxies/list.dart
+@@ -13,7 +13,7 @@ import 'card.dart';
+ import 'common.dart';
+ import 'unfold.dart';
+ 
+-const _headerInset = 10.0;
++const _headerInset = 14.0;
+ const _headerButtonInset = 4.0;
+ const _liftDistance = 16.0;
+ const _lastRowGrowth = _headerInset - proxyGridSpacing;
+@@ -332,7 +332,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
+       sliver: SliverGrid(
+         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+           crossAxisCount: columns,
+-          crossAxisSpacing: 8,
++          crossAxisSpacing: 12,
+           mainAxisExtent: extent,
+         ),
+         delegate: SliverChildBuilderDelegate(
 @@ -387,7 +387,10 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
          unfoldingExtent: unfoldingExtent,
          reach: AppCorner.xl.ap(context),
@@ -556,6 +1363,15 @@ index dfbcd42..e118470 100644
            shape: AppShape.vertical(
              top: AppCorner.none,
              bottom: AppCorner.xl.ap(context),
+@@ -550,7 +553,7 @@ class ListHeader extends ConsumerWidget {
+       radius: radius - _headerButtonInset,
+       fill: const Color(0x00000000),
+       child: Padding(
+-        padding: const EdgeInsets.all(_headerInset - _headerButtonInset),
++        padding: const EdgeInsets.all(_headerInset - _headerButtonInset + 4),
+         child: Row(
+           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+           children: [
 @@ -558,7 +561,7 @@ class ListHeader extends ConsumerWidget {
                child: Row(
                  children: [
@@ -565,7 +1381,35 @@ index dfbcd42..e118470 100644
                  ],
                ),
              ),
-@@ -688,9 +691,9 @@ class _GroupIcon extends ConsumerWidget {
+@@ -636,7 +639,7 @@ class _GroupIcon extends ConsumerWidget {
+       ProxiesIconStyle.filled => LayoutBuilder(
+         builder: (_, constraints) {
+           return Container(
+-            margin: const EdgeInsets.only(right: 12),
++            margin: const EdgeInsets.only(right: 16),
+             child: AspectRatio(
+               aspectRatio: 1,
+               child: Container(
+@@ -645,16 +648,14 @@ class _GroupIcon extends ConsumerWidget {
+                 alignment: Alignment.center,
+                 padding: EdgeInsets.all(6.ap(context)),
+                 decoration: ShapeDecoration(
+-                  color: context.raisedSurfaceLevel.colorOf(
+-                    context.colorScheme,
+-                  ),
++                  color: context.colorScheme.primaryContainer,
+                   shape: AppShape.all(AppCorner.xl.ap(context) - _headerInset),
+                 ),
+                 clipBehavior: Clip.antiAlias,
+                 child: IconTheme.merge(
+                   data: IconThemeData(
+                     size: constraints.maxHeight - 12.ap(context),
+-                    color: context.colorScheme.onSurfaceVariant,
++                    color: context.colorScheme.onPrimaryContainer,
+                   ),
+                   child: CommonTargetIcon(
+                     src: src,
+@@ -688,9 +689,9 @@ class _GroupIcon extends ConsumerWidget {
  }
  
  class _GroupSummary extends StatelessWidget {
@@ -577,7 +1421,7 @@ index dfbcd42..e118470 100644
  
    @override
    Widget build(BuildContext context) {
-@@ -698,37 +701,89 @@ class _GroupSummary extends StatelessWidget {
+@@ -698,37 +699,96 @@ class _GroupSummary extends StatelessWidget {
        mainAxisSize: MainAxisSize.min,
        crossAxisAlignment: CrossAxisAlignment.start,
        children: [
@@ -594,11 +1438,11 @@ index dfbcd42..e118470 100644
 +                group.name,
 +                maxLines: 1,
 +                overflow: TextOverflow.ellipsis,
-+                style: AppTextStyle.headline.of(context, emphasized: true),
++                style: AppTextStyle.title3.of(context, emphasized: true),
 +              ),
 +            ),
 +            Container(
-+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
++              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
 +              decoration: ShapeDecoration(
 +                color: context.colorScheme.secondaryContainer,
 +                shape: AppShape.full,
@@ -606,7 +1450,7 @@ index dfbcd42..e118470 100644
 +              child: Text(
 +                '${group.all.length}',
 +                maxLines: 1,
-+                style: AppTextStyle.caption2
++                style: AppTextStyle.caption1
 +                    .of(context, emphasized: true)
 +                    .copyWith(color: context.colorScheme.onSecondaryContainer),
 +              ),
@@ -615,7 +1459,7 @@ index dfbcd42..e118470 100644
          ),
 -        const SizedBox(height: 2),
 -        Flexible(flex: 1, child: _SelectedProxyName(groupName: groupName)),
-+        const SizedBox(height: 6),
++        const SizedBox(height: 10),
 +        Flexible(flex: 1, child: _SelectedProxyName(group: group)),
        ],
      );
@@ -653,7 +1497,7 @@ index dfbcd42..e118470 100644
 +      children: [
 +        Flexible(
 +          child: Container(
-+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
++            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
 +            decoration: ShapeDecoration(
 +              color: colorScheme.primaryContainer,
 +              shape: AppShape.full,
@@ -662,28 +1506,39 @@ index dfbcd42..e118470 100644
 +              proxyName,
 +              maxLines: 1,
 +              overflow: TextOverflow.ellipsis,
-+              style: AppTextStyle.caption1
++              style: AppTextStyle.subheadline
 +                  .of(context, emphasized: true)
 +                  .copyWith(color: colorScheme.onPrimaryContainer),
 +            ),
 +          ),
 +        ),
 +        if (delay != null)
-+          Text(
-+            delay > 0
-+                ? '$delay ms'
-+                : delayFailureText(delay, context.appLocalizations),
-+            maxLines: 1,
-+            style: AppTextStyle.caption1
-+                .of(context, emphasized: true)
-+                .copyWith(color: colorScheme.delayColor(delay)),
++          Container(
++            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
++            decoration: ShapeDecoration(
++              color: colorScheme.delayColor(delay)?.withValues(alpha: 0.14),
++              shape: AppShape.full,
++            ),
++            child: Text(
++              delay > 0
++                  ? '$delay ms'
++                  : delayFailureText(delay, context.appLocalizations),
++              maxLines: 1,
++              style: AppTextStyle.footnote
++                  .of(context, emphasized: true)
++                  .copyWith(color: colorScheme.delayColor(delay)),
++            ),
 +          ),
 +      ],
      );
    }
  }
-@@ -758,32 +813,38 @@ class _GroupActions extends StatelessWidget {
-       size: TonalButtonSize.compact,
+@@ -755,35 +815,41 @@ class _GroupActions extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return TonalButtonTheme(
+-      size: TonalButtonSize.compact,
++      size: TonalButtonSize.section,
        child: Row(
          children: [
 -          if (isExpand)
@@ -715,16 +1570,16 @@ index dfbcd42..e118470 100644
 +          Column(
 +            mainAxisSize: MainAxisSize.min,
 +            crossAxisAlignment: CrossAxisAlignment.end,
-+            spacing: 4,
++            spacing: 6,
 +            children: [
 +              Text(
 +                groupType,
-+                style: AppTextStyle.caption2
++                style: AppTextStyle.caption1
 +                    .of(context, emphasized: true)
 +                    .toLight,
 +              ),
 +              TonalButtonGroup(
-+                size: TonalButtonSize.compact,
++                size: TonalButtonSize.section,
 +                children: [
 +                  if (isExpand)
 +                    IconButton(
