@@ -1,6 +1,7 @@
---- a/plugins/prism_ui/lib/card.dart
-+++ b/plugins/prism_ui/lib/card.dart
-@@ -182,7 +182,7 @@ class Card extends StatelessWidget {
+diff -ruN /tmp/prism_up/lib/card.dart plugins/prism_ui/lib/card.dart
+--- a/plugins/prism_ui/lib/card.dart	2026-12-22 03:21:12.319042265 +0000
++++ b/plugins/prism_ui/lib/card.dart	2026-12-22 02:55:00.836296893 +0000
+@@ -182,7 +182,7 @@
          (_, true) => colorScheme.primary,
          _ => fill ?? level.colorOf(colorScheme),
        },
@@ -9,9 +10,10 @@
        inkColor: _filled ? content.text : null,
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
---- a/plugins/prism_ui/lib/list.dart
-+++ b/plugins/prism_ui/lib/list.dart
-@@ -71,7 +71,7 @@ class ListHeader extends StatelessWidget {
+diff -ruN /tmp/prism_up/lib/list.dart plugins/prism_ui/lib/list.dart
+--- a/plugins/prism_ui/lib/list.dart	2026-12-22 03:21:12.330042265 +0000
++++ b/plugins/prism_ui/lib/list.dart	2026-12-22 02:55:47.422211796 +0000
+@@ -71,7 +71,7 @@
        overflow: TextOverflow.ellipsis,
        style: header
            .of(context, emphasized: true)
@@ -20,9 +22,10 @@
      );
      return HeaderWithActions(
        padding: EdgeInsets.fromLTRB(
---- a/plugins/prism_ui/lib/list_text.dart
-+++ b/plugins/prism_ui/lib/list_text.dart
-@@ -3,9 +3,9 @@ import 'package:prism_ui/typography.dart';
+diff -ruN /tmp/prism_up/lib/list_text.dart plugins/prism_ui/lib/list_text.dart
+--- a/plugins/prism_ui/lib/list_text.dart	2026-12-22 03:21:12.331042265 +0000
++++ b/plugins/prism_ui/lib/list_text.dart	2026-12-22 02:55:47.421924235 +0000
+@@ -3,9 +3,9 @@
  
  enum ListTextScale {
    regular(
@@ -35,9 +38,10 @@
    ),
    compact(
      title: AppTextStyle.subheadline,
---- a/plugins/prism_ui/lib/metrics.dart
-+++ b/plugins/prism_ui/lib/metrics.dart
-@@ -40,9 +40,9 @@ const footnoteGlyphSize = 14.0;
+diff -ruN /tmp/prism_up/lib/metrics.dart plugins/prism_ui/lib/metrics.dart
+--- a/plugins/prism_ui/lib/metrics.dart	2026-12-22 03:21:12.331042265 +0000
++++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 02:55:00.835144864 +0000
+@@ -40,9 +40,9 @@
  class ListInsets {
    const ListInsets._({required this.margin, required this.leading});
  
@@ -50,7 +54,7 @@
  
    final double margin;
  
-@@ -71,7 +71,7 @@ class ListInsets {
+@@ -71,7 +71,7 @@
    int get hashCode => Object.hash(margin, leading);
  }
  
@@ -59,7 +63,7 @@
  
  EdgeInsets listHeaderPaddingOf(BuildContext context) {
    final leading = ListInsets.of(context).leading;
-@@ -80,9 +80,9 @@ EdgeInsets listHeaderPaddingOf(BuildContext context) {
+@@ -80,9 +80,9 @@
  }
  
  /// iOS's least tap target, under any text size.
@@ -72,7 +76,7 @@
  
  /// How tall a `ListRow` stands around a title and an optional subtitle this
  /// tall, by default padded as one line or two.
-@@ -110,12 +110,12 @@ const listLeadingSlotWidth = 24.0;
+@@ -110,12 +110,12 @@
  /// hangs a leading glyph this far out of its inset so its ink starts on it,
  /// and sets the title one gap past the ink's right edge.
  const listLeadingGlyphInkInset = 2.25;
@@ -87,9 +91,10 @@
  
  /// How far into a page's bar a banner rests: 8 below a root page's title,
  /// whose line ends 51 into the bar, and clear of the bar's 44 buttons.
---- a/plugins/prism_ui/lib/navigation_bar.dart
-+++ b/plugins/prism_ui/lib/navigation_bar.dart
-@@ -25,13 +25,13 @@ class NavigationBar extends StatelessWidget {
+diff -ruN /tmp/prism_up/lib/navigation_bar.dart plugins/prism_ui/lib/navigation_bar.dart
+--- a/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 03:21:12.332042265 +0000
++++ b/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 02:55:00.836469552 +0000
+@@ -25,13 +25,13 @@
    final int selectedIndex;
    final ValueChanged<int> onDestinationSelected;
  
@@ -105,7 +110,7 @@
        child: SafeArea(
          child: SizedBox(
            height: _height,
-@@ -70,7 +70,6 @@ class _Destination extends StatelessWidget {
+@@ -70,7 +70,6 @@
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -113,7 +118,7 @@
      return Semantics(
        button: true,
        selected: selected,
-@@ -96,7 +95,7 @@ class _Destination extends StatelessWidget {
+@@ -96,7 +95,7 @@
                          scaleX: t,
                          child: DecoratedBox(
                            decoration: ShapeDecoration(
@@ -122,7 +127,7 @@
                              shape: AppShape.full,
                            ),
                            child: const SizedBox.expand(),
-@@ -106,9 +105,9 @@ class _Destination extends StatelessWidget {
+@@ -106,9 +105,9 @@
                    ),
                    IconTheme.merge(
                      data: IconThemeData(
@@ -134,7 +139,7 @@
                            : colorScheme.onSurfaceVariant,
                      ),
                      child: destination.icon,
-@@ -124,7 +123,7 @@ class _Destination extends StatelessWidget {
+@@ -124,7 +123,7 @@
                    .of(context, emphasized: true)
                    .copyWith(
                      color: selected
@@ -143,9 +148,68 @@
                          : colorScheme.onSurfaceVariant,
                    ),
              ),
---- a/plugins/prism_ui/lib/scaffold.dart
-+++ b/plugins/prism_ui/lib/scaffold.dart
-@@ -645,8 +645,8 @@ class AppBar extends StatelessWidget {
+diff -ruN /tmp/prism_up/lib/press_surface.dart plugins/prism_ui/lib/press_surface.dart
+--- a/plugins/prism_ui/lib/press_surface.dart	2026-12-22 03:21:12.337042265 +0000
++++ b/plugins/prism_ui/lib/press_surface.dart	2026-12-22 03:20:28.456066353 +0000
+@@ -360,7 +360,13 @@
+         (RemoteFocusAdapter.isEnabledOf(context) ||
+             FocusMovedByKey.instance.value);
+     if (!ringed) {
+-      return widget.side;
++      if (widget.side != BorderSide.none) return widget.side;
++      // ColorOS Contour Glow: soft bright rim on every card/control.
++      final dark = colorScheme.brightness == Brightness.dark;
++      return BorderSide(
++        color: const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.16 : 0.55),
++        width: 1,
++      );
+     }
+     return focusRingSide(
+       colorScheme,
+@@ -414,7 +420,16 @@
+     final look = _look!;
+     final previousLook = _previousLook ?? look;
+     final transition = _lookCurve ?? kAlwaysCompleteAnimation;
+-    return CardSurface(
++    // ColorOS Fluid Design: press squeeze with elastic rebound.
++    return AnimatedBuilder(
++      animation: _press ?? kAlwaysDismissedAnimation,
++      builder: (context, child) => Transform.scale(
++        scale: 1 - 0.03 * Curves.easeOutBack.transform(
++          (_press?.value ?? 0).clamp(0.0, 1.0),
++        ),
++        child: child,
++      ),
++      child: CardSurface(
+       shape: widget.shape,
+       fill: look.fill,
+       previousFill: previousLook.fill,
+@@ -441,13 +456,14 @@
+       onPointerDown: _enabled ? _handlePointerDown : null,
+       onPointerEnd: _handlePointerEnd,
+       onHover: widget.reportsHover ? _handleHover : null,
+-      child: Actions(
+-        actions: _actions,
+-        child: Focus(
+-          canRequestFocus: _canRequestFocus(context),
+-          onFocusChange: _handleFocusChange,
+-          onKeyEvent: widget.onKeyEvent,
+-          child: _themedContent(look, previousLook, transition),
++        child: Actions(
++          actions: _actions,
++          child: Focus(
++            canRequestFocus: _canRequestFocus(context),
++            onFocusChange: _handleFocusChange,
++            onKeyEvent: widget.onKeyEvent,
++            child: _themedContent(look, previousLook, transition),
++          ),
+         ),
+       ),
+     );
+diff -ruN /tmp/prism_up/lib/scaffold.dart plugins/prism_ui/lib/scaffold.dart
+--- a/plugins/prism_ui/lib/scaffold.dart	2026-12-22 03:21:12.338042265 +0000
++++ b/plugins/prism_ui/lib/scaffold.dart	2026-12-22 02:55:00.835325325 +0000
+@@ -645,8 +645,8 @@
          child: DefaultTextStyle(
            style:
                titleTextStyle ??
@@ -156,9 +220,10 @@
                    .copyWith(color: colorScheme.onSurface),
            softWrap: false,
            overflow: TextOverflow.ellipsis,
---- a/plugins/prism_ui/lib/shape.dart
-+++ b/plugins/prism_ui/lib/shape.dart
-@@ -5,13 +5,13 @@ abstract final class AppCorner {
+diff -ruN /tmp/prism_up/lib/shape.dart plugins/prism_ui/lib/shape.dart
+--- a/plugins/prism_ui/lib/shape.dart	2026-12-22 03:21:12.339042265 +0000
++++ b/plugins/prism_ui/lib/shape.dart	2026-12-22 02:55:00.834934578 +0000
+@@ -5,13 +5,13 @@
    static const double none = 0;
    static const double xs = 4;
    static const double sm = 8;
@@ -177,9 +242,10 @@
  
    /// UIAlertController's corner on iOS 27, rounder than a sheet's.
    static const double alert = 34;
---- a/plugins/prism_ui/lib/typography.dart
-+++ b/plugins/prism_ui/lib/typography.dart
-@@ -5,19 +5,19 @@ import 'package:prism_ui/theme_data.dart';
+diff -ruN /tmp/prism_up/lib/typography.dart plugins/prism_ui/lib/typography.dart
+--- a/plugins/prism_ui/lib/typography.dart	2026-12-22 03:21:12.348042265 +0000
++++ b/plugins/prism_ui/lib/typography.dart	2026-12-22 02:55:00.834544943 +0000
+@@ -5,19 +5,19 @@
  /// two steps it lacks: [display] for a dashboard figure, [pageTitle] for an app
  /// bar.
  enum AppTextStyle {
