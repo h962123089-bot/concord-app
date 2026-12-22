@@ -1356,3 +1356,16 @@ index eccdd59..f375659 100644
                  );
                },
              ),
+diff --git a/plugins/prism_ui/lib/switch.dart b/plugins/prism_ui/lib/switch.dart
+index 78db646..7fd130f 100644
+--- a/plugins/prism_ui/lib/switch.dart
++++ b/plugins/prism_ui/lib/switch.dart
+@@ -201,7 +201,7 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
+             colorScheme.brightness == Brightness.dark
+                 ? const Color(0xFF3A3F4A)
+                 : const Color(0xFFE1E5EC),
+-            const Color(0xFF34C759),
++            colorScheme.primary,
+             on,
+           )
+         : Color.lerp(
