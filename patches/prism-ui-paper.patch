@@ -1,7 +1,8 @@
 diff --git a/plugins/prism_ui/lib/card.dart b/plugins/prism_ui/lib/card.dart
---- a/plugins/prism_ui/lib/card.dart	2026-12-22 04:11:19.896431959 +0000
-+++ b/plugins/prism_ui/lib/card.dart	2026-12-22 04:11:19.973431958 +0000
-@@ -182,7 +182,7 @@
+index 013a83a..f084274 100644
+--- a/plugins/prism_ui/lib/card.dart
++++ b/plugins/prism_ui/lib/card.dart
+@@ -182,7 +182,7 @@ class Card extends StatelessWidget {
          (_, true) => colorScheme.primary,
          _ => fill ?? level.colorOf(colorScheme),
        },
@@ -10,10 +11,26 @@ diff --git a/plugins/prism_ui/lib/card.dart b/plugins/prism_ui/lib/card.dart
        inkColor: _filled ? content.text : null,
        ringColor: isError ? colorScheme.error : null,
        padding: padding ?? EdgeInsets.zero,
+diff --git a/plugins/prism_ui/lib/color.dart b/plugins/prism_ui/lib/color.dart
+index 7a5f48d..1542ada 100644
+--- a/plugins/prism_ui/lib/color.dart
++++ b/plugins/prism_ui/lib/color.dart
+@@ -213,8 +213,8 @@ GlyphFills _glyphFills(
+   return GlyphFills(
+     (tone) => switch (tone) {
+       GlyphTone.connection => (primary, onPrimary),
+-      GlyphTone.data => rotated(108),
+-      GlyphTone.settings => rotated(-60),
++      GlyphTone.data => rotated(30),
++      GlyphTone.settings => rotated(-30),
+       GlyphTone.system => fill(seed.hue, min(chroma / 4, 12), neutralTone),
+     },
+   );
 diff --git a/plugins/prism_ui/lib/glyph_badge.dart b/plugins/prism_ui/lib/glyph_badge.dart
---- a/plugins/prism_ui/lib/glyph_badge.dart	2026-12-22 04:11:19.899431959 +0000
-+++ b/plugins/prism_ui/lib/glyph_badge.dart	2026-12-22 04:11:19.995269305 +0000
-@@ -23,7 +23,7 @@
+index 7e0dfb7..96c0037 100644
+--- a/plugins/prism_ui/lib/glyph_badge.dart
++++ b/plugins/prism_ui/lib/glyph_badge.dart
+@@ -23,7 +23,7 @@ class GlyphBadge extends StatelessWidget implements ListLeadingSpace {
    Widget build(BuildContext context) {
      final (plate, color) = context.colorScheme.glyphFills.of(tone);
      return DecoratedBox(
@@ -23,8 +40,9 @@ diff --git a/plugins/prism_ui/lib/glyph_badge.dart b/plugins/prism_ui/lib/glyph_
          dimension: listBadgeSize,
          child: Center(
 diff --git a/plugins/prism_ui/lib/lens_content.dart b/plugins/prism_ui/lib/lens_content.dart
---- a/plugins/prism_ui/lib/lens_content.dart	2026-12-22 04:11:19.900516052 +0000
-+++ b/plugins/prism_ui/lib/lens_content.dart	2026-12-22 04:11:20.009018680 +0000
+index b605f53..9152940 100644
+--- a/plugins/prism_ui/lib/lens_content.dart
++++ b/plugins/prism_ui/lib/lens_content.dart
 @@ -1,7 +1,6 @@
  import 'dart:math' as math;
  
@@ -33,7 +51,7 @@ diff --git a/plugins/prism_ui/lib/lens_content.dart b/plugins/prism_ui/lib/lens_
  import 'package:prism_ui/liquid_glass.dart';
  import 'package:prism_ui/shape.dart';
  
-@@ -28,31 +27,17 @@
+@@ -28,31 +27,17 @@ class LensGlass extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
@@ -75,9 +93,10 @@ diff --git a/plugins/prism_ui/lib/lens_content.dart b/plugins/prism_ui/lib/lens_
    }
  }
 diff --git a/plugins/prism_ui/lib/liquid_glass.dart b/plugins/prism_ui/lib/liquid_glass.dart
---- a/plugins/prism_ui/lib/liquid_glass.dart	2026-12-22 04:11:19.901431959 +0000
-+++ b/plugins/prism_ui/lib/liquid_glass.dart	2026-12-22 04:11:20.010980000 +0000
-@@ -67,13 +67,12 @@
+index 400b63d..b6188e7 100644
+--- a/plugins/prism_ui/lib/liquid_glass.dart
++++ b/plugins/prism_ui/lib/liquid_glass.dart
+@@ -67,13 +67,12 @@ class LiquidGlassScope extends InheritedWidget {
    final bool enabled;
    final LiquidGlassQuality quality;
  
@@ -96,9 +115,10 @@ diff --git a/plugins/prism_ui/lib/liquid_glass.dart b/plugins/prism_ui/lib/liqui
    @override
    bool updateShouldNotify(LiquidGlassScope oldWidget) =>
 diff --git a/plugins/prism_ui/lib/list.dart b/plugins/prism_ui/lib/list.dart
---- a/plugins/prism_ui/lib/list.dart	2026-12-22 04:11:19.901431959 +0000
-+++ b/plugins/prism_ui/lib/list.dart	2026-12-22 04:11:20.012620318 +0000
-@@ -4,6 +4,7 @@
+index 3e0a7e4..e660a16 100644
+--- a/plugins/prism_ui/lib/list.dart
++++ b/plugins/prism_ui/lib/list.dart
+@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
  import 'package:flutter/rendering.dart';
  import 'package:flutter/scheduler.dart';
  import 'package:flutter/widgets.dart';
@@ -106,7 +126,7 @@ diff --git a/plugins/prism_ui/lib/list.dart b/plugins/prism_ui/lib/list.dart
  import 'package:prism_ui/card_surface.dart';
  import 'package:prism_ui/checkbox.dart';
  import 'package:prism_ui/common_button.dart';
-@@ -69,8 +70,8 @@
+@@ -69,8 +70,8 @@ class ListHeader extends StatelessWidget {
        title,
        maxLines: 2,
        overflow: TextOverflow.ellipsis,
@@ -118,9 +138,10 @@ diff --git a/plugins/prism_ui/lib/list.dart b/plugins/prism_ui/lib/list.dart
      );
      return HeaderWithActions(
 diff --git a/plugins/prism_ui/lib/list_text.dart b/plugins/prism_ui/lib/list_text.dart
---- a/plugins/prism_ui/lib/list_text.dart	2026-12-22 04:11:19.902431959 +0000
-+++ b/plugins/prism_ui/lib/list_text.dart	2026-12-22 04:11:20.016538650 +0000
-@@ -3,9 +3,9 @@
+index 5981998..aaf5187 100644
+--- a/plugins/prism_ui/lib/list_text.dart
++++ b/plugins/prism_ui/lib/list_text.dart
+@@ -3,9 +3,9 @@ import 'package:prism_ui/typography.dart';
  
  enum ListTextScale {
    regular(
@@ -134,9 +155,10 @@ diff --git a/plugins/prism_ui/lib/list_text.dart b/plugins/prism_ui/lib/list_tex
    compact(
      title: AppTextStyle.subheadline,
 diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.dart
---- a/plugins/prism_ui/lib/metrics.dart	2026-12-22 04:11:19.902431959 +0000
-+++ b/plugins/prism_ui/lib/metrics.dart	2026-12-22 04:11:20.018431957 +0000
-@@ -40,9 +40,9 @@
+index f2255bb..6d001a1 100644
+--- a/plugins/prism_ui/lib/metrics.dart
++++ b/plugins/prism_ui/lib/metrics.dart
+@@ -40,9 +40,9 @@ const footnoteGlyphSize = 14.0;
  class ListInsets {
    const ListInsets._({required this.margin, required this.leading});
  
@@ -149,7 +171,7 @@ diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.da
  
    final double margin;
  
-@@ -71,7 +71,7 @@
+@@ -71,7 +71,7 @@ class ListInsets {
    int get hashCode => Object.hash(margin, leading);
  }
  
@@ -158,7 +180,7 @@ diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.da
  
  EdgeInsets listHeaderPaddingOf(BuildContext context) {
    final leading = ListInsets.of(context).leading;
-@@ -80,8 +80,8 @@
+@@ -80,8 +80,8 @@ EdgeInsets listHeaderPaddingOf(BuildContext context) {
  }
  
  /// iOS's least tap target, under any text size.
@@ -169,7 +191,7 @@ diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.da
  const listTwoLineRowVerticalPadding = 10.0;
  
  /// How tall a `ListRow` stands around a title and an optional subtitle this
-@@ -115,7 +115,7 @@
+@@ -115,7 +115,7 @@ const sheetToolbarHeight = 48.0;
  const sheetAppBarHeight = 68.0;
  
  /// Where a page's content starts below its app bar.
@@ -179,9 +201,10 @@ diff --git a/plugins/prism_ui/lib/metrics.dart b/plugins/prism_ui/lib/metrics.da
  /// How far into a page's bar a banner rests: 8 below a root page's title,
  /// whose line ends 51 into the bar, and clear of the bar's 44 buttons.
 diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/navigation_bar.dart
---- a/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 04:11:19.902431959 +0000
-+++ b/plugins/prism_ui/lib/navigation_bar.dart	2026-12-22 04:11:20.019633258 +0000
-@@ -25,13 +25,13 @@
+index d6d8e9c..bef257c 100644
+--- a/plugins/prism_ui/lib/navigation_bar.dart
++++ b/plugins/prism_ui/lib/navigation_bar.dart
+@@ -25,13 +25,13 @@ class NavigationBar extends StatelessWidget {
    final int selectedIndex;
    final ValueChanged<int> onDestinationSelected;
  
@@ -197,7 +220,7 @@ diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/nav
        child: SafeArea(
          child: SizedBox(
            height: _height,
-@@ -70,7 +70,6 @@
+@@ -70,7 +70,6 @@ class _Destination extends StatelessWidget {
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -205,7 +228,7 @@ diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/nav
      return Semantics(
        button: true,
        selected: selected,
-@@ -96,7 +95,7 @@
+@@ -96,7 +95,7 @@ class _Destination extends StatelessWidget {
                          scaleX: t,
                          child: DecoratedBox(
                            decoration: ShapeDecoration(
@@ -214,7 +237,7 @@ diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/nav
                              shape: AppShape.full,
                            ),
                            child: const SizedBox.expand(),
-@@ -106,9 +105,9 @@
+@@ -106,9 +105,9 @@ class _Destination extends StatelessWidget {
                    ),
                    IconTheme.merge(
                      data: IconThemeData(
@@ -226,7 +249,7 @@ diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/nav
                            : colorScheme.onSurfaceVariant,
                      ),
                      child: destination.icon,
-@@ -124,7 +123,7 @@
+@@ -124,7 +123,7 @@ class _Destination extends StatelessWidget {
                    .of(context, emphasized: true)
                    .copyWith(
                      color: selected
@@ -236,8 +259,9 @@ diff --git a/plugins/prism_ui/lib/navigation_bar.dart b/plugins/prism_ui/lib/nav
                    ),
              ),
 diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/navigation_dock.dart
---- a/plugins/prism_ui/lib/navigation_dock.dart	2026-12-22 04:11:19.903431959 +0000
-+++ b/plugins/prism_ui/lib/navigation_dock.dart	2026-12-22 04:11:20.019752557 +0000
+index 6776fc0..7477682 100644
+--- a/plugins/prism_ui/lib/navigation_dock.dart
++++ b/plugins/prism_ui/lib/navigation_dock.dart
 @@ -1,5 +1,5 @@
  import 'dart:math' as math;
 -import 'dart:ui' show lerpDouble;
@@ -245,7 +269,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
  
  import 'package:flutter/foundation.dart';
  import 'package:flutter/gestures.dart';
-@@ -7,7 +7,6 @@
+@@ -7,7 +7,6 @@ import 'package:flutter/physics.dart';
  import 'package:flutter/rendering.dart';
  import 'package:flutter/scheduler.dart';
  import 'package:flutter/services.dart';
@@ -253,7 +277,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
  import 'package:prism_ui/bar_item_presence.dart';
  import 'package:prism_ui/card_surface.dart';
  import 'package:prism_ui/common_button.dart';
-@@ -23,9 +22,9 @@
+@@ -23,9 +22,9 @@ import 'package:flutter/widgets.dart';
  
  import 'liquid_glass.dart';
  
@@ -265,7 +289,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
  const double _shadowRoom = 8;
  const double _hitSlop = 8;
  const double _maxItemExtent = 86;
-@@ -37,10 +36,10 @@
+@@ -37,10 +36,10 @@ const _fullWidthCount = 5;
  // The widest iPhone: five destinations fill its row, and a wider window
  // centers a bar as wide as that row.
  const double _widestPhone = 440;
@@ -278,7 +302,25 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
  const double _labelLeading = 12;
  const double _contentLift = 1;
  const double _minLabelSize = 9;
-@@ -472,21 +471,34 @@
+@@ -55,7 +54,7 @@ const double _hoverParallax = 0.5;
+ const double _hoverAlpha = 0.08;
+ const double _hoverSwell = 0.4;
+ const double _jellySpeed = 3;
+-const double _jellyStretch = 0.2;
++const double _jellyStretch = 0.38;
+ const double _jellyBrake = 25;
+ const double _jellySquash = 0.15;
+ const double _jellyAspect = 1.4;
+@@ -67,7 +66,7 @@ const double _glowPeak = 0.06;
+ const double _glowWash = 0.7;
+ const double _overdrag = 0.35;
+ const double _pullLimit = 7 / 32;
+-const double _pullStretch = 0.5;
++const double _pullStretch = 0.9;
+ const _flingProjection = Duration(milliseconds: 100);
+ final _trackSpring = SpringDescription.withDurationAndBounce(
+   duration: const Duration(milliseconds: 120),
+@@ -472,21 +471,44 @@ class _DockSurface extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
@@ -303,10 +345,20 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
 +      child: ClipRSuperellipse(
 +        borderRadius: AppRadius.full,
 +        child: BackdropFilter(
-+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
++          // Strong blur + saturation so the content's colors glow through
++          // the capsule, ColorOS floating-island style.
++          filter: ImageFilter.compose(
++            outer: const ColorFilter.matrix(<double>[
++              1.35, -0.18, -0.06, 0, 0, //
++              -0.12, 1.28, -0.06, 0, 0, //
++              -0.12, -0.18, 1.42, 0, 0, //
++              0, 0, 0, 1, 0,
++            ]),
++            inner: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
++          ),
 +          child: DecoratedBox(
 +            decoration: ShapeDecoration(
-+              color: dark ? const Color(0xB82A2E37) : const Color(0xB8FFFFFF),
++              color: dark ? const Color(0x8C23262E) : const Color(0x8AFFFFFF),
 +              shape: AppShape.full.copyWith(
 +                side: BorderSide(
 +                  color: dark
@@ -324,7 +376,84 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
      );
    }
  }
-@@ -1536,9 +1548,7 @@
+@@ -651,6 +673,7 @@ class ElasticPress extends StatefulWidget {
+     this.enabled = true,
+     this.pullPastEdges = false,
+     this.maxGrowth = _maxPressGrowth,
++    this.squeeze = 0,
+     this.maxPull,
+     this.panelOf,
+     required this.child,
+@@ -659,6 +682,10 @@ class ElasticPress extends StatefulWidget {
+   final bool enabled;
+   final bool pullPastEdges;
+   final double maxGrowth;
++
++  /// How far a full press shrinks the panel (0.06 = to 94%), before the
++  /// spring overshoots back past rest on release.
++  final double squeeze;
+   final double? maxPull;
+ 
+   /// Where the pressed panel lies in this box, when the box is larger.
+@@ -870,6 +897,7 @@ class _ElasticPressState extends State<ElasticPress>
+         press: _lift.value,
+         pull: Offset(_pullX.value, _pullY.value),
+         maxGrowth: widget.maxGrowth,
++        squeeze: widget.squeeze,
+         panelOf: widget.panelOf,
+         child: child,
+       ),
+@@ -960,6 +988,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+     double? press,
+     required this.pull,
+     this.maxGrowth = _maxPressGrowth,
++    this.squeeze = 0,
+     this.panelOf,
+     super.child,
+   }) : press = press ?? lift;
+@@ -968,12 +997,14 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+   final double press;
+   final Offset pull;
+   final double maxGrowth;
++  final double squeeze;
+   final Rect Function(RenderBox box)? panelOf;
+ 
+   @override
+   RenderObject createRenderObject(BuildContext context) {
+     return _RenderPressTransform(lift: lift, press: press, pull: pull)
+       ..maxGrowth = maxGrowth
++      ..squeeze = squeeze
+       ..panelOf = panelOf;
+   }
+ 
+@@ -987,6 +1018,7 @@ class _PressTransform extends SingleChildRenderObjectWidget {
+       ..press = press
+       ..pull = pull
+       ..maxGrowth = maxGrowth
++      ..squeeze = squeeze
+       ..panelOf = panelOf;
+   }
+ }
+@@ -1004,6 +1036,7 @@ class _RenderPressTransform extends RenderProxyBox {
+   double _press;
+   Offset _pull;
+   double maxGrowth = _maxPressGrowth;
++  double squeeze = 0;
+   Rect Function(RenderBox box)? panelOf;
+   final _followers = <VoidCallback>[];
+ 
+@@ -1042,7 +1075,9 @@ class _RenderPressTransform extends RenderProxyBox {
+     final panel = panelOf?.call(this) ?? Offset.zero & size;
+     final swell =
+         1 +
+-        _lift * ElasticPress.growthOf(panel.longestSide, maxGrowth: maxGrowth);
++        _lift *
++            (ElasticPress.growthOf(panel.longestSide, maxGrowth: maxGrowth) -
++                squeeze);
+     final scaleX = swell * (1 + _pull.dx.abs() / panel.width * _pullStretch);
+     final scaleY = swell * (1 + _pull.dy.abs() / panel.height * _pullStretch);
+     final center = panel.center;
+@@ -1536,9 +1571,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
        style: LiquidGlassStyle.pill(colorScheme),
        glow: _touchGlow,
        child: Surface(
@@ -335,7 +464,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
          shape: AppShape.full,
          // Raw pointers rather than recognizers: a drag has nothing to win the
          // arena from, and a tap waiting on one lifts the lens late.
-@@ -1731,38 +1741,18 @@
+@@ -1731,36 +1764,37 @@ class _Lens extends StatelessWidget {
  
    final Rect rect;
    final double lift;
@@ -353,8 +482,10 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
 -    final secondary = Hct.fromInt(colorScheme.secondary.toARGB32());
 -    final hct = Hct.from(secondary.hue, secondary.chroma, tone);
 -    final platter = Color(hct.toInt()).withValues(alpha: 0.85);
-+    // No selection platter: ColorOS marks the selection by filling the
-+    // glyph itself, so the lens only keeps its geometry for the motion.
++    // Translucent slider under the selected destination: it springs and
++    // stretches between items and rebounds on release (the lens motion),
++    // while the glyph itself fills solid, ColorOS style.
++    final dark = context.colorScheme.brightness == Brightness.dark;
      return PositionedDirectional(
        start: rect.left,
        top: rect.top,
@@ -371,13 +502,28 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
 -                  ).next.colorOf(colorScheme),
 -                ),
 -          shape: AppShape.full,
--        ),
--      ),
-+      child: const SizedBox.expand(),
++      child: IgnorePointer(
++        child: DecoratedBox(
++          decoration: ShapeDecoration(
++            color: dark ? const Color(0x3DFFFFFF) : const Color(0x59FFFFFF),
++            shape: AppShape.full.copyWith(
++              side: BorderSide(
++                color: dark ? const Color(0x40FFFFFF) : const Color(0xB3FFFFFF),
++                width: 1,
++              ),
++            ),
++            shadows: [
++              BoxShadow(
++                color: context.colorScheme.shadow.withValues(alpha: 0.10),
++                blurRadius: 10,
++                offset: const Offset(0, 3),
++              ),
++            ],
++          ),
+         ),
+       ),
      );
-   }
- }
-@@ -1853,7 +1843,9 @@
+@@ -1853,7 +1887,9 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
    @override
    Widget build(BuildContext context) {
      final colorScheme = context.colorScheme;
@@ -388,7 +534,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
      final content = _LensTint(
        part: widget.part,
        lens: widget.lens,
-@@ -1862,7 +1854,7 @@
+@@ -1862,7 +1898,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
        lift: widget.lift,
        parallax: widget.parallax,
        index: widget.index,
@@ -397,7 +543,7 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
        textDirection: Directionality.of(context),
        child: Padding(
          padding: const EdgeInsets.fromLTRB(
-@@ -1878,7 +1870,7 @@
+@@ -1878,7 +1914,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
                widget.destination.glyph,
                size: _iconSize,
                color: color,
@@ -406,10 +552,51 @@ diff --git a/plugins/prism_ui/lib/navigation_dock.dart b/plugins/prism_ui/lib/na
              ),
              const SizedBox(height: _labelGap),
              SizedBox(
+diff --git a/plugins/prism_ui/lib/press_region.dart b/plugins/prism_ui/lib/press_region.dart
+index 923764f..85f13ca 100644
+--- a/plugins/prism_ui/lib/press_region.dart
++++ b/plugins/prism_ui/lib/press_region.dart
+@@ -1,5 +1,6 @@
+ import 'package:flutter/widgets.dart';
+ import 'package:prism_ui/context.dart';
++import 'package:prism_ui/navigation_dock.dart' show ElasticPress;
+ 
+ /// Makes a widget pressable: tap, hover, focus and keyboard activation, with
+ /// the plain state layer [overlay] paints over [fill] inside [shape]. A widget
+@@ -189,9 +190,19 @@ class _PressRegionState extends State<PressRegion> {
+         child: _painted(context),
+       ),
+     );
++    final pressable = widget.canRequestFocus
++        ? detector
++        : ExcludeFocus(child: detector);
+     return Semantics(
+       onTap: widget.excludeFromSemantics || !_enabled ? null : _activate,
+-      child: widget.canRequestFocus ? detector : ExcludeFocus(child: detector),
++      child: !_enabled || ElasticPress.maybeOf(context) != null
++          ? pressable
++          : ElasticPress(
++              maxGrowth: 0,
++              squeeze: 0.06,
++              maxPull: 14,
++              child: pressable,
++            ),
+     );
+   }
+ }
 diff --git a/plugins/prism_ui/lib/press_surface.dart b/plugins/prism_ui/lib/press_surface.dart
---- a/plugins/prism_ui/lib/press_surface.dart	2026-12-22 04:11:19.905431959 +0000
-+++ b/plugins/prism_ui/lib/press_surface.dart	2026-12-22 04:11:20.031431957 +0000
-@@ -360,7 +360,13 @@
+index cbba6c9..83ff1fe 100644
+--- a/plugins/prism_ui/lib/press_surface.dart
++++ b/plugins/prism_ui/lib/press_surface.dart
+@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
+ import 'package:prism_ui/card_surface.dart';
+ import 'package:prism_ui/context.dart';
+ import 'package:prism_ui/focus.dart';
++import 'package:prism_ui/navigation_dock.dart' show ElasticPress;
+ import 'package:prism_ui/press_sparkle.dart';
+ import 'package:prism_ui/surface.dart';
+ import 'package:prism_ui/theme_data.dart';
+@@ -360,7 +361,13 @@ class _PressSurfaceState extends State<PressSurface>
          (RemoteFocusAdapter.isEnabledOf(context) ||
              FocusMovedByKey.instance.value);
      if (!ringed) {
@@ -424,50 +611,40 @@ diff --git a/plugins/prism_ui/lib/press_surface.dart b/plugins/prism_ui/lib/pres
      }
      return focusRingSide(
        colorScheme,
-@@ -414,7 +420,16 @@
+@@ -414,7 +421,11 @@ class _PressSurfaceState extends State<PressSurface>
      final look = _look!;
      final previousLook = _previousLook ?? look;
      final transition = _lookCurve ?? kAlwaysCompleteAnimation;
 -    return CardSurface(
-+    // ColorOS Fluid Design: press squeeze with elastic rebound.
-+    return AnimatedBuilder(
-+      animation: _press ?? kAlwaysDismissedAnimation,
-+      builder: (context, child) => Transform.scale(
-+        scale: 1 - 0.03 * Curves.easeOutBack.transform(
-+          (_press?.value ?? 0).clamp(0.0, 1.0),
-+        ),
-+        child: child,
-+      ),
-+      child: CardSurface(
++    // ColorOS Fluid Design, plainly visible: press squeezes to 94%, a
++    // drag pulls the surface after the finger and stretches it, release
++    // springs back with overshoot. Skipped when an outer ElasticPress
++    // already drives this surface, so presses never double up.
++    final surface = CardSurface(
        shape: widget.shape,
        fill: look.fill,
        previousFill: previousLook.fill,
-@@ -441,13 +456,14 @@
-       onPointerDown: _enabled ? _handlePointerDown : null,
-       onPointerEnd: _handlePointerEnd,
-       onHover: widget.reportsHover ? _handleHover : null,
--      child: Actions(
--        actions: _actions,
--        child: Focus(
--          canRequestFocus: _canRequestFocus(context),
--          onFocusChange: _handleFocusChange,
--          onKeyEvent: widget.onKeyEvent,
--          child: _themedContent(look, previousLook, transition),
-+        child: Actions(
-+          actions: _actions,
-+          child: Focus(
-+            canRequestFocus: _canRequestFocus(context),
-+            onFocusChange: _handleFocusChange,
-+            onKeyEvent: widget.onKeyEvent,
-+            child: _themedContent(look, previousLook, transition),
-+          ),
+@@ -451,6 +462,15 @@ class _PressSurfaceState extends State<PressSurface>
          ),
        ),
      );
++    if (!_enabled || ElasticPress.maybeOf(context) != null) {
++      return surface;
++    }
++    return ElasticPress(
++      maxGrowth: 0,
++      squeeze: 0.06,
++      maxPull: 18,
++      child: surface,
++    );
+   }
+ 
+   Widget _themedContent(
 diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.dart
---- a/plugins/prism_ui/lib/scaffold.dart	2026-12-22 04:11:19.906431959 +0000
-+++ b/plugins/prism_ui/lib/scaffold.dart	2026-12-22 04:11:20.034201410 +0000
-@@ -555,34 +555,59 @@
+index b5e9eea..cdfd18a 100644
+--- a/plugins/prism_ui/lib/scaffold.dart
++++ b/plugins/prism_ui/lib/scaffold.dart
+@@ -555,34 +555,59 @@ class _ScaffoldFrame extends StatelessWidget {
          padding: bodyData.padding.copyWith(top: barHeight),
        );
      }
@@ -547,7 +724,7 @@ diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.
        ),
      );
    }
-@@ -645,8 +670,8 @@
+@@ -645,8 +670,8 @@ class AppBar extends StatelessWidget {
          child: DefaultTextStyle(
            style:
                titleTextStyle ??
@@ -559,9 +736,10 @@ diff --git a/plugins/prism_ui/lib/scaffold.dart b/plugins/prism_ui/lib/scaffold.
            softWrap: false,
            overflow: TextOverflow.ellipsis,
 diff --git a/plugins/prism_ui/lib/shape.dart b/plugins/prism_ui/lib/shape.dart
---- a/plugins/prism_ui/lib/shape.dart	2026-12-22 04:11:19.907431959 +0000
-+++ b/plugins/prism_ui/lib/shape.dart	2026-12-22 04:11:20.040431957 +0000
-@@ -5,13 +5,13 @@
+index 7251383..5122efd 100644
+--- a/plugins/prism_ui/lib/shape.dart
++++ b/plugins/prism_ui/lib/shape.dart
+@@ -5,13 +5,13 @@ abstract final class AppCorner {
    static const double none = 0;
    static const double xs = 4;
    static const double sm = 8;
@@ -581,38 +759,86 @@ diff --git a/plugins/prism_ui/lib/shape.dart b/plugins/prism_ui/lib/shape.dart
    /// UIAlertController's corner on iOS 27, rounder than a sheet's.
    static const double alert = 34;
 diff --git a/plugins/prism_ui/lib/sheet_header.dart b/plugins/prism_ui/lib/sheet_header.dart
---- a/plugins/prism_ui/lib/sheet_header.dart	2026-12-22 04:11:19.907794891 +0000
-+++ b/plugins/prism_ui/lib/sheet_header.dart	2026-12-22 04:11:20.047788743 +0000
+index d5a19e0..00b1202 100644
+--- a/plugins/prism_ui/lib/sheet_header.dart
++++ b/plugins/prism_ui/lib/sheet_header.dart
 @@ -1,3 +1,5 @@
 +import 'dart:ui' show ImageFilter;
 +
  import 'package:flutter/foundation.dart';
  import 'package:flutter/rendering.dart';
  import 'package:flutter/widgets.dart';
-@@ -117,10 +119,15 @@
-           right: 0,
+@@ -77,7 +79,7 @@ class FloatingHeader extends StatelessWidget {
+     required this.child,
+   });
+ 
+-  static const _alpha = 0.9;
++  static const _alpha = 0.62;
+   static const _fadeSteps = 8;
+ 
+   final Color backgroundColor;
+@@ -108,6 +110,16 @@ class FloatingHeader extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
++    // Progressive blur, restored: bands of decreasing sigma from the top,
++    // under a gradient scrim that fades out past the foot, so content
++    // dissolves as it scrolls under the bar instead of hitting a flat
++    // frosted slab.
++    const bands = <(double, double, double)>[
++      (0, 0.45, 24),
++      (0.45, 0.7, 15),
++      (0.7, 0.9, 8),
++      (0.9, 1, 3),
++    ];
+     return Stack(
+       clipBehavior: Clip.none,
+       children: [
+@@ -118,11 +130,34 @@ class FloatingHeader extends StatelessWidget {
            bottom: -overhang,
            child: IgnorePointer(
--            child: LayoutBuilder(
+             child: LayoutBuilder(
 -              builder: (_, constraints) => DecoratedBox(
 -                decoration: BoxDecoration(
 -                  gradient: _scrimOf(constraints.maxHeight),
-+            child: ClipRect(
-+              child: BackdropFilter(
-+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-+                child: LayoutBuilder(
-+                  builder: (_, constraints) => DecoratedBox(
-+                    decoration: BoxDecoration(
-+                      gradient: _scrimOf(constraints.maxHeight),
+-                ),
+-              ),
++              builder: (_, constraints) {
++                final height = constraints.maxHeight;
++                return Stack(
++                  children: [
++                    for (final (from, to, sigma) in bands)
++                      Positioned(
++                        top: height * from,
++                        left: 0,
++                        right: 0,
++                        height: height * (to - from) + 1,
++                        child: ClipRect(
++                          child: BackdropFilter(
++                            filter: ImageFilter.blur(
++                              sigmaX: sigma,
++                              sigmaY: sigma,
++                            ),
++                            child: const SizedBox.expand(),
++                          ),
++                        ),
++                      ),
++                    Positioned.fill(
++                      child: DecoratedBox(
++                        decoration: BoxDecoration(gradient: _scrimOf(height)),
++                      ),
 +                    ),
-+                  ),
-                 ),
-               ),
++                  ],
++                );
++              },
              ),
+           ),
+         ),
 diff --git a/plugins/prism_ui/lib/surface.dart b/plugins/prism_ui/lib/surface.dart
---- a/plugins/prism_ui/lib/surface.dart	2026-12-22 04:11:19.910431959 +0000
-+++ b/plugins/prism_ui/lib/surface.dart	2026-12-22 04:11:20.060008346 +0000
-@@ -23,13 +23,14 @@
+index 19c6cac..f05db13 100644
+--- a/plugins/prism_ui/lib/surface.dart
++++ b/plugins/prism_ui/lib/surface.dart
+@@ -23,13 +23,14 @@ enum SurfaceLevel {
    };
  
    Color colorOf(ColorScheme colorScheme) {
@@ -633,9 +859,18 @@ diff --git a/plugins/prism_ui/lib/surface.dart b/plugins/prism_ui/lib/surface.da
    }
  }
 diff --git a/plugins/prism_ui/lib/switch.dart b/plugins/prism_ui/lib/switch.dart
---- a/plugins/prism_ui/lib/switch.dart	2026-12-22 04:11:19.910431959 +0000
-+++ b/plugins/prism_ui/lib/switch.dart	2026-12-22 04:11:20.060072352 +0000
-@@ -197,8 +197,10 @@
+index d50db9e..78db646 100644
+--- a/plugins/prism_ui/lib/switch.dart
++++ b/plugins/prism_ui/lib/switch.dart
+@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
+ import 'package:prism_ui/context.dart';
+ import 'package:prism_ui/lens_content.dart';
+ import 'package:prism_ui/liquid_glass.dart';
++import 'package:prism_ui/navigation_dock.dart' show ElasticPress;
+ import 'package:prism_ui/shape.dart';
+ import 'package:prism_ui/surface.dart';
+ import 'package:prism_ui/theme_data.dart';
+@@ -197,8 +198,10 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
      );
      final trackColor = enabled
          ? Color.lerp(
@@ -648,7 +883,7 @@ diff --git a/plugins/prism_ui/lib/switch.dart b/plugins/prism_ui/lib/switch.dart
              on,
            )
          : Color.lerp(
-@@ -207,7 +209,7 @@
+@@ -207,7 +210,7 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
              on,
            );
      final thumbColor = enabled
@@ -657,10 +892,73 @@ diff --git a/plugins/prism_ui/lib/switch.dart b/plugins/prism_ui/lib/switch.dart
          : Color.lerp(
              colorScheme.onSurface.withValues(alpha: 0.38),
              colorScheme.surface,
+@@ -269,31 +272,37 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
+       toggled: widget.value,
+       enabled: enabled,
+       onTap: enabled ? _flip : null,
+-      child: FocusableActionDetector(
++      child: ElasticPress(
+         enabled: enabled,
+-        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+-        onShowFocusHighlight: (value) => setState(() => _focused = value),
+-        actions: {
+-          ActivateIntent: CallbackAction<ActivateIntent>(
+-            onInvoke: (_) => _flip(),
+-          ),
+-        },
+-        child: GestureDetector(
+-          behavior: HitTestBehavior.opaque,
+-          excludeFromSemantics: true,
+-          onHorizontalDragStart: enabled ? (_) => _handleDragStart() : null,
+-          onHorizontalDragUpdate: enabled
+-              ? (details) => _handleDrag(details.primaryDelta!)
+-              : null,
+-          onHorizontalDragEnd: enabled ? (_) => _handleRelease() : null,
+-          onHorizontalDragCancel: enabled ? _handleCancel : null,
+-          child: _buildTapTarget(
+-            enabled: enabled,
+-            child: SizedBox.fromSize(
+-              size: size,
+-              child: AnimatedBuilder(
+-                animation: _motion,
+-                builder: (context, _) => _buildParts(context, size),
++        maxGrowth: 0,
++        squeeze: 0.08,
++        maxPull: 10,
++        child: FocusableActionDetector(
++          enabled: enabled,
++          mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
++          onShowFocusHighlight: (value) => setState(() => _focused = value),
++          actions: {
++            ActivateIntent: CallbackAction<ActivateIntent>(
++              onInvoke: (_) => _flip(),
++            ),
++          },
++          child: GestureDetector(
++            behavior: HitTestBehavior.opaque,
++            excludeFromSemantics: true,
++            onHorizontalDragStart: enabled ? (_) => _handleDragStart() : null,
++            onHorizontalDragUpdate: enabled
++                ? (details) => _handleDrag(details.primaryDelta!)
++                : null,
++            onHorizontalDragEnd: enabled ? (_) => _handleRelease() : null,
++            onHorizontalDragCancel: enabled ? _handleCancel : null,
++            child: _buildTapTarget(
++              enabled: enabled,
++              child: SizedBox.fromSize(
++                size: size,
++                child: AnimatedBuilder(
++                  animation: _motion,
++                  builder: (context, _) => _buildParts(context, size),
++                ),
+               ),
+             ),
+           ),
 diff --git a/plugins/prism_ui/lib/typography.dart b/plugins/prism_ui/lib/typography.dart
---- a/plugins/prism_ui/lib/typography.dart	2026-12-22 04:11:19.912431959 +0000
-+++ b/plugins/prism_ui/lib/typography.dart	2026-12-22 04:11:20.070150916 +0000
-@@ -5,19 +5,19 @@
+index 835330e..47ea807 100644
+--- a/plugins/prism_ui/lib/typography.dart
++++ b/plugins/prism_ui/lib/typography.dart
+@@ -5,19 +5,19 @@ import 'package:prism_ui/theme_data.dart';
  /// two steps it lacks: [display] for a dashboard figure, [pageTitle] for an app
  /// bar.
  enum AppTextStyle {

@@ -17626,10 +17626,10 @@ index a1c4e18..448e6b1 100644
  
  /// The field default keeps the shared list because it must be const.
 diff --git a/lib/ui/icons/app_glyphs.dart b/lib/ui/icons/app_glyphs.dart
-index 220547e..cad580f 100644
+index 220547e..37528dd 100644
 --- a/lib/ui/icons/app_glyphs.dart
 +++ b/lib/ui/icons/app_glyphs.dart
-@@ -6,41 +6,45 @@ import 'package:prism_ui/icons/glyphs.dart';
+@@ -6,41 +6,61 @@ import 'package:prism_ui/icons/glyphs.dart';
  
  abstract final class AppGlyphs {
    static const dashboard = Glyph([
@@ -17654,18 +17654,28 @@ index 220547e..cad580f 100644
    static const proxies = Glyph([
 -    GlyphCircle(12, 12, 8.8),
 -    GlyphOval(8.2, 3.2, 15.8, 20.8, role: GlyphRole.detail),
--    GlyphPolyline([
--      GlyphVertex(3.2, 12),
--      GlyphVertex(20.8, 12),
--    ], role: GlyphRole.detail),
 +    GlyphCircle(6, 6, 2.6),
 +    GlyphCircle(18, 8, 2.6),
 +    GlyphCircle(9, 18, 2.6),
-+    GlyphPolyline([GlyphVertex(8.2, 7.2), GlyphVertex(15.6, 7.8)], role: GlyphRole.detail),
-+    GlyphPolyline([GlyphVertex(7, 8.4), GlyphVertex(8.4, 15.6)], role: GlyphRole.detail),
-+    GlyphPolyline([GlyphVertex(16.4, 10.2), GlyphVertex(11, 16.4)], role: GlyphRole.detail),
+     GlyphPolyline([
+-      GlyphVertex(3.2, 12),
+-      GlyphVertex(20.8, 12),
++      GlyphVertex(8.2, 7.2),
++      GlyphVertex(15.6, 7.8),
++    ], role: GlyphRole.detail),
++    GlyphPolyline([
++      GlyphVertex(7, 8.4),
++      GlyphVertex(8.4, 15.6),
++    ], role: GlyphRole.detail),
++    GlyphPolyline([
++      GlyphVertex(16.4, 10.2),
++      GlyphVertex(11, 16.4),
+     ], role: GlyphRole.detail),
    ]);
  
++  // A subscription card with a folded corner and two text lines; fills
++  // as one clean silhouette when selected (the old stacked-diamond layers
++  // collapsed into a blob under the dock's solid fill).
    static const profiles = Glyph([
      GlyphPolyline([
 -      GlyphVertex(5, 3, 2.5),
@@ -17673,33 +17683,35 @@ index 220547e..cad580f 100644
 -      GlyphVertex(19, 8.5, 1),
 -      GlyphVertex(19, 21, 2.5),
 -      GlyphVertex(5, 21, 2.5),
-+      GlyphVertex(12, 3.5, 1),
-+      GlyphVertex(20.5, 8, 1),
-+      GlyphVertex(12, 12.5, 1),
-+      GlyphVertex(3.5, 8, 1),
++      GlyphVertex(5, 3.5, 1.5),
++      GlyphVertex(14.5, 3.5),
++      GlyphVertex(19, 8, 1.5),
++      GlyphVertex(19, 20.5, 1.5),
++      GlyphVertex(5, 20.5, 1.5),
      ], closed: true),
      GlyphPolyline([
 -      GlyphVertex(13.5, 3.2),
 -      GlyphVertex(13.5, 8.5, 1.5),
 -      GlyphVertex(18.8, 8.5),
--    ], role: GlyphRole.detail),
--    GlyphPolyline([
++      GlyphVertex(14.5, 3.5),
++      GlyphVertex(14.5, 8, 0.8),
++      GlyphVertex(19, 8),
+     ], role: GlyphRole.detail),
+     GlyphPolyline([
 -      GlyphVertex(8.5, 12.5),
 -      GlyphVertex(15.5, 12.5),
-+      GlyphVertex(4.5, 12.5),
-+      GlyphVertex(12, 16.5),
-+      GlyphVertex(19.5, 12.5),
++      GlyphVertex(8.5, 13),
++      GlyphVertex(15.5, 13),
      ], role: GlyphRole.detail),
      GlyphPolyline([
 -      GlyphVertex(8.5, 16),
 -      GlyphVertex(13, 16),
-+      GlyphVertex(4.5, 16.5),
-+      GlyphVertex(12, 20.5),
-+      GlyphVertex(19.5, 16.5),
++      GlyphVertex(8.5, 16.5),
++      GlyphVertex(13, 16.5),
      ], role: GlyphRole.detail),
    ]);
  
-@@ -144,22 +148,12 @@ abstract final class AppGlyphs {
+@@ -144,22 +164,12 @@ abstract final class AppGlyphs {
    ]);
  
    static const tools = Glyph([
@@ -17970,7 +17982,7 @@ index c7122da..09ccac8 100644
    static TextStyle label(BuildContext context, {Color? color}) => AppTextStyle
        .caption1
 diff --git a/lib/views/dashboard/widgets/card.dart b/lib/views/dashboard/widgets/card.dart
-index ec32d7c..516cdf0 100644
+index ec32d7c..a9dac9a 100644
 --- a/lib/views/dashboard/widgets/card.dart
 +++ b/lib/views/dashboard/widgets/card.dart
 @@ -33,6 +33,7 @@ class DashboardCard extends StatelessWidget {
@@ -18048,6 +18060,15 @@ index ec32d7c..516cdf0 100644
            Expanded(
              child: end.isEmpty
                  ? start
+@@ -275,7 +291,7 @@ class DashboardCardHeader extends StatelessWidget {
+ class DashboardFitText extends StatelessWidget {
+   const DashboardFitText(this.text, {super.key, required this.style});
+ 
+-  static const _minScale = 0.75;
++  static const _minScale = 0.5;
+ 
+   final String text;
+   final TextStyle style;
 @@ -382,8 +398,8 @@ class DashboardChip extends StatelessWidget {
        ),
      };
@@ -18175,23 +18196,27 @@ index ecba5d2..8c64657 100644
                _UsageMeter(usage: usage, figure: figure, gap: mobile ? 8 : 6)
              else
 diff --git a/lib/views/dashboard/widgets/status_card.dart b/lib/views/dashboard/widgets/status_card.dart
-index 20332eb..f87419c 100644
+index 20332eb..8c32c40 100644
 --- a/lib/views/dashboard/widgets/status_card.dart
 +++ b/lib/views/dashboard/widgets/status_card.dart
-@@ -23,13 +23,13 @@ _Button _buttonOf(StatusCardStyle style, DashboardDensity density) =>
+@@ -22,14 +22,14 @@ _Button _buttonOf(StatusCardStyle style, DashboardDensity density) =>
+       (DashboardDensity.standard, _) => (size: 104, slot: 120, end: 22),
        (DashboardDensity.compact, _) => (size: 84, slot: 100, end: 20),
        (DashboardDensity.mobile, StatusCardStyle.classic) => (
-         size: 88,
+-        size: 88,
 -        slot: 88,
-+        slot: 96,
-         end: 16,
+-        end: 16,
++        size: 76,
++        slot: 84,
++        end: 14,
        ),
        (DashboardDensity.mobile, StatusCardStyle.bloom) => (
 -        size: 100,
-+        size: 92,
-         slot: 100,
+-        slot: 100,
 -        end: 18,
-+        end: 16,
++        size: 80,
++        slot: 88,
++        end: 14,
        ),
      };
  
@@ -18240,31 +18265,27 @@ index 20332eb..f87419c 100644
          child: content,
        );
 diff --git a/lib/views/dashboard/widgets/status_metrics.dart b/lib/views/dashboard/widgets/status_metrics.dart
-index e099c02..f777bbe 100644
+index e099c02..34d87ce 100644
 --- a/lib/views/dashboard/widgets/status_metrics.dart
 +++ b/lib/views/dashboard/widgets/status_metrics.dart
-@@ -34,12 +34,12 @@ StatusMetrics statusMetricsOf(DashboardDensity density) => switch (density) {
+@@ -34,11 +34,11 @@ StatusMetrics statusMetricsOf(DashboardDensity density) => switch (density) {
      figure: AppTextStyle.title1,
    ),
    DashboardDensity.mobile => (
 -    padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 0, 18),
--    gap: 10,
++    padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 0, 14),
+     gap: 10,
 -    heroTop: 12,
 -    cellGap: 24,
 -    badgeSize: 48,
--    ip: AppTextStyle.title2,
--    figure: AppTextStyle.largeTitle,
-+    padding: const EdgeInsetsDirectional.fromSTEB(24, 24, 0, 24),
-+    gap: 14,
-+    heroTop: 18,
-+    cellGap: 28,
-+    badgeSize: 58,
-+    ip: AppTextStyle.title1,
-+    figure: AppTextStyle.display,
++    heroTop: 10,
++    cellGap: 20,
++    badgeSize: 44,
+     ip: AppTextStyle.title2,
+     figure: AppTextStyle.largeTitle,
    ),
- };
 diff --git a/lib/views/dashboard/widgets/traffic.dart b/lib/views/dashboard/widgets/traffic.dart
-index 02e54e8..003b010 100644
+index 02e54e8..f257b78 100644
 --- a/lib/views/dashboard/widgets/traffic.dart
 +++ b/lib/views/dashboard/widgets/traffic.dart
 @@ -105,8 +105,11 @@ class SpeedCard extends ConsumerWidget {
@@ -18459,11 +18480,11 @@ index 02e54e8..003b010 100644
 +              left: -_chartBleed,
 +              right: -_chartBleed,
 +              bottom: -_chartBleed,
-+              height: 84,
++              height: 56,
 +              child: _SpeedChart(context, direction, traffics),
 +            ),
 +          Padding(
-+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
++            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
 +            child: Column(
 +              crossAxisAlignment: CrossAxisAlignment.stretch,
 +              children: [
@@ -18471,7 +18492,7 @@ index 02e54e8..003b010 100644
 +                  glyph: AppGlyphs.speed,
 +                  title: context.appLocalizations.networkSpeed,
 +                ),
-+                const SizedBox(height: 16),
++                const SizedBox(height: 10),
 +                Row(
                    crossAxisAlignment: CrossAxisAlignment.start,
 +                  spacing: 16,
@@ -18526,7 +18547,7 @@ index 02e54e8..003b010 100644
                  ),
 -              ),
 -            ],
-+                const SizedBox(height: 52),
++                const SizedBox(height: 26),
 +              ],
 +            ),
            ),
@@ -19223,6 +19244,171 @@ index c55188f..51b0935 100644
  class _FontFamilyItem extends ConsumerWidget {
    const _FontFamilyItem();
  
+diff --git a/lib/views/theme_preview.dart b/lib/views/theme_preview.dart
+index 4b18491..da903fd 100644
+--- a/lib/views/theme_preview.dart
++++ b/lib/views/theme_preview.dart
+@@ -384,8 +384,6 @@ class _MiniScreenPainter extends CustomPainter {
+   final double progress;
+   final TabAnimation tabAnimation;
+ 
+-  bool get _glass => floatingBar && liquidGlass;
+-
+   static _MiniPage _pageOf(int index) =>
+       _MiniPage.values[index % _MiniPage.values.length];
+ 
+@@ -423,10 +421,14 @@ class _MiniScreenPainter extends CustomPainter {
+       blurRadius: unit,
+       offset: Offset(0, unit * 0.3),
+     );
+-    if (_glass) {
+-      _paintGlassBar(canvas, geometry, shadow);
+-    } else if (floatingBar) {
+-      _fill(canvas, geometry.bar, dock, AppShape.full, shadows: [shadow]);
++    if (floatingBar) {
++      _fill(
++        canvas,
++        geometry.bar,
++        dock.withValues(alpha: 0.55),
++        AppShape.full,
++        shadows: [shadow],
++      );
+     } else {
+       canvas.drawRect(geometry.bar, Paint()..color = dock);
+     }
+@@ -435,9 +437,18 @@ class _MiniScreenPainter extends CustomPainter {
+ 
+   void _paintPages(Canvas canvas, _MiniGeometry geometry, {MaskFilter? blur}) {
+     final size = geometry.size;
++    final dark = colorScheme.brightness == Brightness.dark;
+     canvas.drawRect(
+       Offset.zero & size,
+-      Paint()..color = SurfaceLevel.page.colorOf(colorScheme),
++      Paint()
++        ..shader = LinearGradient(
++          begin: Alignment.topCenter,
++          end: Alignment.bottomCenter,
++          colors: dark
++              ? const [Color(0xFF171B23), Color(0xFF101216), Color(0xFF0D0F13)]
++              : const [Color(0xFFDCE7F7), Color(0xFFEDF1F8), Color(0xFFE9EEF6)],
++          stops: const [0, 0.45, 1],
++        ).createShader(Offset.zero & size),
+     );
+     canvas.save();
+     canvas.clipRect(Offset.zero & size, doAntiAlias: false);
+@@ -474,58 +485,6 @@ class _MiniScreenPainter extends CustomPainter {
+     canvas.restore();
+   }
+ 
+-  /// The page frosted under a tint, ringed with light and casting its shadow
+-  /// only outside, after what [LiquidGlass] does at full size.
+-  void _paintGlassBar(Canvas canvas, _MiniGeometry geometry, BoxShadow shadow) {
+-    final bar = geometry.bar;
+-    final unit = geometry.unit;
+-    final path = AppShape.full.getOuterPath(bar);
+-    final style = LiquidGlassStyle.pill(colorScheme);
+-    canvas
+-      ..save()
+-      ..clipPath(
+-        Path()
+-          ..fillType = PathFillType.evenOdd
+-          ..addRect(bar.inflate(unit * 3))
+-          ..addPath(path, Offset.zero),
+-      );
+-    AppShape.full.paintInterior(
+-      canvas,
+-      bar.shift(shadow.offset),
+-      shadow.toPaint(),
+-    );
+-    // Each shape blurs on its own in one pass, where a blurred layer would
+-    // cost an offscreen pass per sketch on every frame of the theme page.
+-    canvas
+-      ..restore()
+-      ..save()
+-      ..clipPath(path);
+-    _paintPages(
+-      canvas,
+-      geometry,
+-      blur: MaskFilter.blur(BlurStyle.normal, unit * 0.4),
+-    );
+-    final rimWidth = unit * 0.15;
+-    canvas
+-      ..drawPath(path, Paint()..color = style.tint)
+-      ..drawPath(
+-        AppShape.full.getOuterPath(bar.deflate(rimWidth / 2)),
+-        Paint()
+-          ..style = PaintingStyle.stroke
+-          ..strokeWidth = rimWidth
+-          ..shader = LinearGradient(
+-            begin: Alignment.topLeft,
+-            end: Alignment.bottomRight,
+-            colors: [
+-              Colors.white.withValues(alpha: style.rim),
+-              Colors.white.withValues(alpha: style.rim * 0.15),
+-              Colors.white.withValues(alpha: style.rim * 0.5),
+-            ],
+-          ).createShader(bar),
+-      )
+-      ..restore();
+-  }
+-
+   void _paintPage(
+     Canvas canvas,
+     _MiniGeometry geometry,
+@@ -565,9 +524,7 @@ class _MiniScreenPainter extends CustomPainter {
+   void _paintDestinations(Canvas canvas, Rect bar, double unit) {
+     final cell = bar.width / MiniScreen.destinationCount;
+     final dark = colorScheme.brightness == Brightness.dark;
+-    final indicator = _glass
+-        ? colorScheme.onSurface.withValues(alpha: dark ? 0.14 : 0.08)
+-        : SurfaceLevel.floatingOf(colorScheme).next.colorOf(colorScheme);
++    final indicator = Colors.white.withValues(alpha: dark ? 0.22 : 0.45);
+     for (var i = 0; i < MiniScreen.destinationCount; i++) {
+       final center = Offset(bar.left + cell * i + cell / 2, bar.center.dy);
+       final icon = center.translate(0, -unit * 0.4);
+@@ -591,7 +548,7 @@ class _MiniScreenPainter extends CustomPainter {
+         );
+       }
+       final ink = isSelected
+-          ? colorScheme.primary
++          ? colorScheme.onSurface
+           : colorScheme.onSurfaceVariant;
+       _fill(
+         canvas,
+@@ -634,7 +591,9 @@ class _PageSketch {
+     this.content, {
+     this.blur,
+   }) : width = content.width / unit,
+-       card = SurfaceLevel.card.colorOf(colorScheme),
++       card = colorScheme.brightness == Brightness.dark
++           ? const Color(0xFF1D2027)
++           : Colors.white,
+        inset = SurfaceLevel.inset.colorOf(colorScheme),
+        text = colorScheme.onSurface.withValues(alpha: 0.72),
+        line = colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+@@ -718,21 +677,8 @@ class _PageSketch {
+     final buttonX = width - 3;
+     final buttonY = y + 3.1;
+     _block(status, card);
+-    canvas
+-      ..save()
+-      ..clipPath(_shape(5).getOuterPath(status))
+-      ..drawCircle(
+-        _rect(buttonX, buttonY, 0, 0).topLeft,
+-        unit * 4.6,
+-        Paint()
+-          ..color = colorScheme.primary.withValues(alpha: 0.1)
+-          ..maskFilter = blur,
+-      )
+-      ..restore();
+     _dot(buttonX, buttonY, 1.8, colorScheme.primary);
+-    for (final dx in [-0.675, 0.325]) {
+-      _pill(buttonX + dx, buttonY - 0.6, 0.35, 1.2, colorScheme.onPrimary);
+-    }
++    _dot(buttonX, buttonY, 0.55, colorScheme.onPrimary);
+     _pill(1, y + 0.9, 3, 0.7, line);
+     _dot(1.9, y + 3, 0.9, inset);
+     _pill(3.5, y + 2.3, 5, 0.9, text);
 diff --git a/lib/views/tools.dart b/lib/views/tools.dart
 index 144bfda..04f6b1d 100644
 --- a/lib/views/tools.dart
@@ -39020,9 +39206,18 @@ z^s52d8&YSb`^0+ZSq|wq_~|*zhCNwb$#u=u-@fkue<xoc`N^Mk@Bjb+07*qoM6N<$
 Ef)xn&B>(^b
 
 diff --git a/tool/package.dart b/tool/package.dart
-index 8321bcf..fa93152 100644
+index 8321bcf..d671e97 100644
 --- a/tool/package.dart
 +++ b/tool/package.dart
+@@ -29,7 +29,7 @@ ArgParser createPackageArgParser() {
+   return ArgParser()
+     ..addOption(
+       'env',
+-      defaultsTo: 'pre',
++      defaultsTo: 'stable',
+       allowed: ['dev', 'pre', 'stable'],
+       help: 'Application environment, written to env.json as APP_ENV.',
+     )
 @@ -269,7 +269,7 @@ Future<int> _package(ArgResults results) async {
    final androidArches = os != ReleaseOs.android
        ? const <ReleaseArch>[]
